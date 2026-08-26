@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>装修工作台</title>
+<!-- 本工作台通过 WorkBuddy 资料库能力（library skill）搭建、存储和部署 -->
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#EFE9E0;--bg-card:#FAF6EF;--bg-hover:#F5F0E6;
+  --primary:#7A6A52;--primary-light:#A0937B;--primary-dark:#5D5142;
+  --accent:#8B9A7A;--accent-light:#B5C4A4;
+  --text:#3D342A;--text-light:#6B5F50;--text-muted:#A39988;
+  --border:#D4C9B8;--border-light:#E8DFD0;
+  --danger:#C0613E;--danger-bg:#F5E0D8;
+  --success:#6B8E5A;--success-bg:#DDE8D5;
+  --warning:#C49A3C;--warning-bg:#F5ECD5;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 2px 8px rgba(61,52,42,0.08);
+  --shadow-lg:0 4px 16px rgba(61,52,42,0.12);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","Fira Code","Courier New",monospace;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{font-size:16px;min-height:44px}
+button{cursor:pointer;border:none;background:none;color:inherit;min-height:44px}
+a{color:var(--primary);text-decoration:none}
+
+/* ===== Layout ===== */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--bg-card);border-right:1px solid var(--border);padding:20px 0;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{padding:0 24px 20px;font-size:18px;font-weight:700;color:var(--primary-dark);display:flex;align-items:center;gap:10px}
+.sidebar-logo svg{width:28px;height:28px;flex-shrink:0}
+.sidebar-nav{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.sidebar-nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-sm);color:var(--text-light);transition:all .15s;cursor:pointer;font-size:15px}
+.sidebar-nav-item:hover{background:var(--bg-hover)}
+.sidebar-nav-item.active{background:var(--primary);color:#fff;font-weight:500}
+.sidebar-nav-item svg{width:20px;height:20px;flex-shrink:0}
+.sidebar-footer{padding:12px 24px;border-top:1px solid var(--border-light)}
+.main{flex:1;margin-left:220px;padding:24px 32px;padding-bottom:80px}
+.main-full{margin-left:0;padding-bottom:80px}
+
+/* Mobile bottom tab */
+.bottom-tab{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg-card);border-top:1px solid var(--border);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bottom-tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;color:var(--text-muted);font-size:11px;transition:color .15s}
+.bottom-tab-item.active{color:var(--primary)}
+.bottom-tab-item svg{width:22px;height:22px}
+
+/* ===== Top Bar ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-title{font-size:22px;font-weight:700;color:var(--text)}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn-outline{border:1px solid var(--border);color:var(--text-light);background:var(--bg-card)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{padding:6px;border-radius:6px}
+.btn-icon svg{width:18px;height:18px}
+.sync-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);padding:4px 12px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border-light)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.sync-dot.off{background:var(--text-muted)}
+.sync-dot.loading{background:var(--warning);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ===== Cards ===== */
+.card{background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border-light)}
+.card-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title svg{width:18px;height:18px;color:var(--primary)}
+
+/* Data cards grid */
+.data-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.data-card{background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border-light);text-align:center}
+.data-card-label{font-size:13px;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.data-card-label svg{width:16px;height:16px}
+.data-card-value{font-size:28px;font-weight:700;color:var(--text)}
+.data-card-value.danger{color:var(--danger)}
+.data-card-value.success{color:var(--success)}
+.data-card-value.primary{color:var(--primary)}
+.data-card-sub{font-size:12px;color:var(--text-muted);margin-top:4px}
+
+/* Today section */
+.today-section{background:var(--bg-card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border-light);margin-bottom:24px}
+.today-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.today-section-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.today-section-title svg{width:20px;height:20px;color:var(--danger)}
+.today-list{display:flex;flex-direction:column;gap:8px}
+.today-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border-light);transition:all .15s}
+.today-item.overdue{border-color:var(--danger);background:var(--danger-bg)}
+.today-item:hover{box-shadow:var(--shadow)}
+.today-item-check{width:24px;height:24px;border:2px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.today-item-check.done{background:var(--success);border-color:var(--success)}
+.today-item-check.done svg{width:14px;height:14px;color:#fff}
+.today-item-check:hover{border-color:var(--primary)}
+.today-item-content{flex:1;min-width:0}
+.today-item-title{font-size:14px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-item-title.done{text-decoration:line-through;color:var(--text-muted)}
+.today-item-meta{font-size:12px;color:var(--text-muted);display:flex;gap:8px;margin-top:2px}
+.today-item-badge{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+.badge-overdue{background:var(--danger);color:#fff}
+.badge-today{background:var(--warning);color:#fff}
+.badge-stage{background:var(--primary-light);color:#fff}
+.badge-priority-p0{background:var(--danger);color:#fff}
+.badge-priority-p1{background:var(--warning);color:#fff}
+.badge-priority-p2{background:var(--text-muted);color:#fff}
+.today-item-action{flex-shrink:0}
+.today-empty{text-align:center;padding:24px;color:var(--text-muted);font-size:14px}
+
+/* Profile section */
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.profile-item{background:var(--bg);border-radius:var(--radius-sm);padding:12px 16px;border:1px solid var(--border-light)}
+.profile-label{font-size:12px;color:var(--text-muted);margin-bottom:4px}
+.profile-value{font-size:16px;font-weight:600;color:var(--text)}
+
+/* ===== Pages ===== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== Gantt Chart ===== */
+.gantt-container{overflow-x:auto;padding-bottom:8px}
+.gantt-chart{min-width:800px}
+.gantt-header{display:flex;border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:12px}
+.gantt-stage-label{width:100px;font-size:13px;font-weight:600;color:var(--text);flex-shrink:0;padding-right:12px}
+.gantt-timeline{flex:1;display:flex;position:relative}
+.gantt-month{flex:1;text-align:center;font-size:12px;color:var(--text-muted)}
+.gantt-rows{display:flex;flex-direction:column;gap:6px}
+.gantt-row{display:flex;align-items:center;min-height:32px}
+.gantt-row-label{width:100px;font-size:13px;color:var(--text-light);flex-shrink:0;padding-right:12px;display:flex;align-items:center;gap:6px}
+.gantt-row-label .stage-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.gantt-bar-container{flex:1;position:relative;height:24px;background:var(--bg);border-radius:6px;border:1px solid var(--border-light)}
+.gantt-bar{position:absolute;height:100%;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:500;overflow:hidden;white-space:nowrap;padding:0 8px;min-width:30px}
+.gantt-bar.done{opacity:.6}
+.gantt-bar.in-progress{animation:slideIn .3s ease}
+.gantt-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);z-index:5}
+.gantt-today-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--danger);white-space:nowrap}
+@keyframes slideIn{from{width:0}to{width:var(--w)}}
+
+/* Stage progress cards */
+.stage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px}
+.stage-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border-light);cursor:pointer;transition:all .15s}
+.stage-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.stage-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stage-card-name{font-size:15px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.stage-card-name .stage-dot{width:10px;height:10px;border-radius:50%}
+.stage-card-progress{display:flex;align-items:center;gap:8px}
+.stage-card-progress-text{font-size:13px;font-weight:600;color:var(--primary)}
+.stage-progress-bar{width:100%;height:6px;background:var(--border-light);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.stage-progress-fill{height:100%;border-radius:3px;transition:width .3s}
+.stage-card-meta{font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between}
+.stage-card-items{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.stage-card-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.stage-card-item-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stage-card-item-check.done{background:var(--success);border-color:var(--success)}
+.stage-card-item-check.done svg{width:12px;height:12px;color:#fff}
+.stage-card-item-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-card-item-title.done{text-decoration:line-through;color:var(--text-muted)}
+
+/* ===== Todo List ===== */
+.todo-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filter-select{padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);font-size:13px;min-height:36px}
+.filter-select:focus{outline:none;border-color:var(--primary)}
+.todo-add-area{margin-bottom:20px}
+.todo-list{display:flex;flex-direction:column;gap:8px}
+.todo-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-light);transition:all .15s;box-shadow:var(--shadow)}
+.todo-item:hover{box-shadow:var(--shadow-lg)}
+.todo-item.overdue{border-color:var(--danger);background:var(--danger-bg)}
+.todo-item.completed{opacity:.65}
+.todo-checkbox{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .15s}
+.todo-checkbox.checked{background:var(--success);border-color:var(--success)}
+.todo-checkbox.checked svg{width:14px;height:14px;color:#fff}
+.todo-content{flex:1;min-width:0}
+.todo-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.todo-title{font-size:15px;font-weight:500;color:var(--text)}
+.todo-title.done{text-decoration:line-through;color:var(--text-muted)}
+.todo-badges{display:flex;gap:4px;flex-wrap:wrap}
+.todo-meta{font-size:12px;color:var(--text-muted);display:flex;gap:12px;margin-top:4px;flex-wrap:wrap}
+.todo-actions{display:flex;gap:4px;flex-shrink:0}
+.todo-empty{text-align:center;padding:40px;color:var(--text-muted);font-size:15px}
+
+/* ===== Budget ===== */
+.budget-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.budget-summary-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border-light);text-align:center}
+.budget-summary-label{font-size:13px;color:var(--text-muted);margin-bottom:6px}
+.budget-summary-value{font-size:24px;font-weight:700}
+.budget-over-budget{border-color:var(--danger);background:var(--danger-bg)}
+.budget-list{display:flex;flex-direction:column;gap:8px}
+.budget-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-light);transition:all .15s}
+.budget-item:hover{box-shadow:var(--shadow-lg)}
+.budget-item.over{border-color:var(--danger);background:var(--danger-bg)}
+.budget-item-content{flex:1;min-width:0}
+.budget-item-name{font-size:14px;font-weight:500;color:var(--text)}
+.budget-item-meta{font-size:12px;color:var(--text-muted);display:flex;gap:8px;margin-top:2px}
+.budget-item-amount{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.budget-item-budget{font-size:13px;color:var(--text-muted)}
+.budget-item-actual{font-size:16px;font-weight:700}
+.budget-item-actual.over{color:var(--danger)}
+.budget-group-header{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:14px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--border);margin-bottom:8px;margin-top:16px}
+.budget-group-header:first-child{margin-top:0}
+
+/* ===== Inspiration ===== */
+.inspiration-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.inspiration-card{background:var(--bg-card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border-light);transition:all .15s;cursor:pointer}
+.inspiration-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.inspiration-img-wrap{width:100%;aspect-ratio:4/3;background:var(--border-light);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.inspiration-img-wrap img{width:100%;height:100%;object-fit:cover}
+.inspiration-img-placeholder{color:var(--text-muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.inspiration-img-placeholder svg{width:40px;height:40px}
+.inspiration-fav{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.inspiration-fav svg{width:16px;height:16px}
+.inspiration-fav.active svg{fill:var(--danger);color:var(--danger)}
+.inspiration-info{padding:12px}
+.inspiration-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.inspiration-tag{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--bg-hover);color:var(--text-light)}
+.inspiration-desc{font-size:13px;color:var(--text);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.inspiration-actions{display:flex;gap:8px;margin-top:8px}
+
+/* ===== Forms / Modals ===== */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,52,42,.4);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg-card);border-radius:var(--radius);padding:24px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{padding:4px;border-radius:6px}
+.modal-close svg{width:20px;height:20px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;color:var(--text-light);margin-bottom:6px;font-weight:500}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);transition:border .15s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary)}
+.form-textarea{min-height:80px;resize:vertical}
+.form-row{display:flex;gap:12px}
+.form-row > *{flex:1}
+.form-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px}
+.form-hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+.checkbox-row{display:flex;align-items:center;gap:8px}
+.checkbox-row input[type="checkbox"]{width:20px;height:20px;cursor:pointer}
+
+/* File upload */
+.upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .15s}
+.upload-area:hover{border-color:var(--primary);background:var(--bg-hover)}
+.upload-area svg{width:32px;height:32px;color:var(--primary);margin-bottom:8px}
+.upload-text{font-size:14px;color:var(--text-light)}
+.upload-hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+.tag-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag-suggestion{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--bg-hover);color:var(--text-light);cursor:pointer;border:1px solid var(--border-light)}
+.tag-suggestion:hover{border-color:var(--primary);color:var(--primary)}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.toast.error{background:var(--danger)}
+
+/* Confirm dialog */
+.confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,52,42,.4);z-index:300;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.active{display:flex}
+.confirm-box{background:var(--bg-card);border-radius:var(--radius);padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:var(--shadow-lg)}
+.confirm-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+.confirm-msg{font-size:14px;color:var(--text-light);margin-bottom:20px}
+.confirm-actions{display:flex;gap:12px;justify-content:center}
+
+/* Progress ring SVG */
+.progress-ring{width:60px;height:60px;position:relative}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring-bg{stroke:var(--border-light);stroke-width:6;fill:none}
+.progress-ring-fg{stroke:var(--primary);stroke-width:6;fill:none;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.progress-ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:700;color:var(--text)}
+
+/* Responsive */
+@media(max-width:1024px){
+  .data-grid{grid-template-columns:repeat(2,1fr)}
+  .budget-summary{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:16px;padding-bottom:90px}
+  .bottom-tab{display:flex}
+  .topbar-title{font-size:18px}
+  .data-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .data-card{padding:14px}
+  .data-card-value{font-size:22px}
+  .budget-summary{grid-template-columns:1fr 1fr}
+  .profile-grid{grid-template-columns:1fr 1fr}
+  .form-row{flex-direction:column}
+  .gantt-container{-webkit-overflow-scrolling:touch}
+  .stage-grid{grid-template-columns:1fr}
+  .inspiration-grid{grid-template-columns:repeat(2,1fr)}
+  .modal{padding:16px;margin:0;width:100%;border-radius:var(--radius) var(--radius) 0 0;align-self:flex-end}
+  .modal-overlay{align-items:flex-end;padding:0}
+}
+@media(max-width:480px){
+  .data-grid{grid-template-columns:1fr}
+  .budget-summary{grid-template-columns:1fr 1fr}
+  .inspiration-grid{grid-template-columns:1fr}
+  .topbar-actions{gap:4px}
+  .btn{padding:6px 10px;font-size:12px}
+}
+</style>
+<!-- ===== 自建服务器模式：SDK 兼容层 =====
+  三模式自适应：
+  1) 资料库托管：window.__SMART_PAGE__.database 已存在 → 本层自动跳过，走云端同步
+  2) 自建服务器：本层将 REST API 模拟为资料库 SDK，所有访客读写同一份服务器数据
+  3) 离线/本地：API 不可达时页面自动降级 localStorage
+  部署到自建服务器时，请保留本段脚本（由 server.js 提供 /api 接口）。 -->
+<script>
+(function(){
+  if (typeof window.__SMART_PAGE__ !== 'undefined' && window.__SMART_PAGE__ && window.__SMART_PAGE__.database) return;
+  var API_BASE = (typeof window.WB_API_BASE !== 'undefined') ? window.WB_API_BASE : '/api';
+  function http(url, opts){
+    return fetch(API_BASE + url, opts).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function unbox(props){
+    var out = {};
+    Object.keys(props || {}).forEach(function(k){
+      var v = props[k];
+      if (v === undefined || v === null) return;
+      if (typeof v === 'object' && v !== null) {
+        if ('image' in v && v.image && Array.isArray(v.image.images)) {
+          out[k] = v.image.images.map(function(im){ return {imageUrl: im.imageUrl, title: im.title || '', width: im.width || 0, height: im.height || 0}; });
+        } else if ('multi_select' in v) {
+          out[k] = Array.isArray(v.multi_select) ? v.multi_select : [];
+        } else if ('text' in v) {
+          out[k] = v.text;
+        } else if ('select' in v) {
+          out[k] = v.select;
+        } else if ('checkbox' in v) {
+          out[k] = !!v.checkbox;
+        } else if ('date' in v) {
+          out[k] = v.date;
+        } else if ('number' in v) {
+          out[k] = v.number;
+        } else if ('currency' in v) {
+          out[k] = v.currency;
+        } else {
+          out[k] = v;
+        }
+      } else {
+        out[k] = v;
+      }
+    });
+    return out;
+  }
+  var db = {
+    getSchema: function(args){
+      return http('/schema?db=' + encodeURIComponent(args.databaseId));
+    },
+    query: function(args){
+      return http('/query?db=' + encodeURIComponent(args.databaseId) + '&pageSize=' + (args.pageSize || 100)).then(function(d){
+        return {results: d.results || []};
+      });
+    },
+    addRecord: function(args){
+      return http('/records', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({db: args.databaseId, properties: unbox(args.properties)})});
+    },
+    updateRecord: function(args){
+      return http('/records/' + encodeURIComponent(args.recordId), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({db: args.databaseId, properties: unbox(args.properties)})});
+    },
+    deleteRecord: function(args){
+      return http('/records/' + encodeURIComponent(args.recordId) + '?db=' + encodeURIComponent(args.databaseId), {method: 'DELETE'});
+    }
+  };
+  window.__SMART_PAGE__ = window.__SMART_PAGE__ || {};
+  window.__SMART_PAGE__.database = db;
+})();
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- ===== Sidebar (Desktop) ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+      <span>装修工作台</span>
+    </div>
+    <div class="sidebar-nav" id="sidebarNav">
+      <div class="sidebar-nav-item active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>首页概览</div>
+      <div class="sidebar-nav-item" data-page="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="12" width="12" height="4" rx="1"/></svg>施工进度</div>
+      <div class="sidebar-nav-item" data-page="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7H3V5h12"/></svg>待办清单</div>
+      <div class="sidebar-nav-item" data-page="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>预算管理</div>
+      <div class="sidebar-nav-item" data-page="inspiration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>灵感库</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sync-status" id="syncStatus">
+        <span class="sync-dot"></span>
+        <span id="syncText">已同步</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Main Content ===== -->
+  <main class="main" id="main">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="topbar-title" id="pageTitle">首页概览</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="sync-status" id="syncStatusMobile" style="display:none">
+          <span class="sync-dot"></span>
+          <span>已同步</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="exportJSON()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      </div>
+    </div>
+
+    <!-- ===== Page: Home ===== -->
+    <div class="page active" id="page-home">
+      <!-- Today Section -->
+      <div class="today-section">
+        <div class="today-section-header">
+          <div class="today-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span>今天要处理</span>
+          </div>
+        </div>
+        <div class="today-list" id="todayList">
+          <div class="today-empty">暂无待处理事项</div>
+        </div>
+      </div>
+
+      <!-- Data Cards -->
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-card-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            工程进度
+          </div>
+          <div class="data-card-value primary" id="cardProgress" data-sp-bindable="database" data-sp-database-id="LcXCvQsKmghxkHYjhtvDcu">0%</div>
+          <div class="data-card-sub" id="cardProgressSub">0/0 项完成</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            实际花销
+          </div>
+          <div class="data-card-value" id="cardSpent" data-sp-bindable="database" data-sp-database-id="T5ZdlmdLWKNpjGLS44ITV3">¥0</div>
+          <div class="data-card-sub" id="cardSpentSub">总预算 ¥0</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2zM3 10h18"/></svg>
+            剩余预算
+          </div>
+          <div class="data-card-value success" id="cardBalance" data-sp-bindable="database" data-sp-database-id="T5ZdlmdLWKNpjGLS44ITV3">¥0</div>
+          <div class="data-card-sub" id="cardBalanceSub">执行率 0%</div>
+        </div>
+        <div class="data-card">
+          <div class="data-card-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2h-4M9 11V7a3 3 0 016 0v4"/></svg>
+            待处理事项
+          </div>
+          <div class="data-card-value" id="cardPending" data-sp-bindable="database" data-sp-database-id="LcXCvQsKmghxkHYjhtvDcu">0</div>
+          <div class="data-card-sub" id="cardPendingSub">0 项逾期</div>
+        </div>
+      </div>
+
+      <!-- Over-budget Alert -->
+      <div id="overBudgetAlert" style="display:none;margin-bottom:24px">
+        <div class="card" style="border-color:var(--danger);background:var(--danger-bg)">
+          <div class="card-title" style="color:var(--danger)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+            预算超支提醒
+          </div>
+          <div id="overBudgetList" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+
+      <!-- Project Profile -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M8 9h2"/></svg>
+          装修档案
+        </div>
+        <div class="profile-grid" id="profileGrid">
+          <div class="profile-item"><div class="profile-label">装修风格</div><div class="profile-value" id="pfStyle" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">建筑面积</div><div class="profile-value" id="pfArea" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">户型</div><div class="profile-value" id="pfLayout" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">总预算</div><div class="profile-value" id="pfBudget" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">装修方式</div><div class="profile-value" id="pfMethod" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">开工日期</div><div class="profile-value" id="pfStartDate" data-sp-bindable="database" data-sp-database-id="SbaTvQyXzsJfwGsbk45m1u">--</div></div>
+          <div class="profile-item"><div class="profile-label">距开工</div><div class="profile-value" id="pfCountdown">--</div></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="editProfile()">编辑档案</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Progress (Gantt) ===== -->
+    <div class="page" id="page-progress">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="12" width="12" height="4" rx="1"/></svg>
+          施工甘特图
+        </div>
+        <div class="gantt-container">
+          <div class="gantt-chart" id="ganttChart"></div>
+        </div>
+      </div>
+      <div class="stage-grid" id="stageGrid"></div>
+    </div>
+
+    <!-- ===== Page: Todo ===== -->
+    <div class="page" id="page-todo">
+      <div class="card todo-add-area">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          新增待办
+        </div>
+        <div class="form-row">
+          <input type="text" class="form-input" id="newTodoTitle" placeholder="输入任务名称..." style="flex:2">
+          <select class="form-select" id="newTodoStage" style="flex:1">
+            <option value="">无阶段(日常)</option>
+            <option value="设计">设计</option><option value="拆改">拆改</option><option value="水电">水电</option>
+            <option value="泥木">泥木</option><option value="油漆">油漆</option><option value="安装">安装</option>
+            <option value="软装">软装</option><option value="完工">完工</option>
+          </select>
+          <select class="form-select" id="newTodoPriority" style="flex:1">
+            <option value="P1">P1</option><option value="P0">P0</option><option value="P2">P2</option>
+          </select>
+          <select class="form-select" id="newTodoCategory" style="flex:1">
+            <option value="工程">工程</option><option value="采购">采购</option><option value="联系">联系</option><option value="其他">其他</option>
+          </select>
+          <input type="date" class="form-input" id="newTodoDue" style="flex:1">
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <input type="text" class="form-input" id="newTodoNotes" placeholder="备注(可选)" style="flex:1">
+          <button class="btn btn-primary" onclick="addTodo()">添加</button>
+        </div>
+      </div>
+
+      <div class="todo-filters">
+        <select class="filter-select" id="filterStage" onchange="renderTodoList()">
+          <option value="">全部阶段</option>
+          <option value="日常">日常待办</option>
+          <option value="设计">设计</option><option value="拆改">拆改</option><option value="水电">水电</option>
+          <option value="泥木">泥木</option><option value="油漆">油漆</option><option value="安装">安装</option>
+          <option value="软装">软装</option><option value="完工">完工</option>
+        </select>
+        <select class="filter-select" id="filterPriority" onchange="renderTodoList()">
+          <option value="">全部优先级</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option>
+        </select>
+        <select class="filter-select" id="filterCategory" onchange="renderTodoList()">
+          <option value="">全部分类</option><option value="工程">工程</option><option value="采购">采购</option><option value="联系">联系</option><option value="其他">其他</option>
+        </select>
+        <select class="filter-select" id="filterStatus" onchange="renderTodoList()">
+          <option value="">全部</option><option value="pending">待完成</option><option value="done">已完成</option>
+          <option value="overdue">逾期</option>
+        </select>
+      </div>
+
+      <div class="todo-list" id="todoList">
+        <div class="todo-empty">暂无待办事项</div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Budget ===== -->
+    <div class="page" id="page-budget">
+      <div class="budget-summary" id="budgetSummary"></div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          新增预算项
+        </div>
+        <div class="form-row">
+          <input type="text" class="form-input" id="newBudgetName" placeholder="项目名称" style="flex:2">
+          <select class="form-select" id="newBudgetCategory" style="flex:1">
+            <option value="主材">主材</option><option value="辅材">辅材</option><option value="人工">人工</option>
+            <option value="家具家电">家具家电</option><option value="软装">软装</option><option value="其他">其他</option>
+          </select>
+          <select class="form-select" id="newBudgetStage" style="flex:1">
+            <option value="">无</option><option value="设计">设计</option><option value="拆改">拆改</option><option value="水电">水电</option>
+            <option value="泥木">泥木</option><option value="油漆">油漆</option><option value="安装">安装</option>
+            <option value="软装">软装</option><option value="完工">完工</option>
+          </select>
+        </div>
+        <div style="margin-top:8px" class="form-row">
+          <input type="number" class="form-input" id="newBudgetAmount" placeholder="预算金额" style="flex:1">
+          <input type="number" class="form-input" id="newBudgetActual" placeholder="实际花销(可选)" style="flex:1">
+          <input type="text" class="form-input" id="newBudgetNotes" placeholder="备注" style="flex:1">
+          <button class="btn btn-primary" onclick="addBudget()">添加</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn btn-outline btn-sm" id="btnViewCategory" onclick="setBudgetView('category')">按分类查看</button>
+        <button class="btn btn-outline btn-sm" id="btnViewStage" onclick="setBudgetView('stage')">按阶段查看</button>
+      </div>
+
+      <div id="budgetListContainer"></div>
+    </div>
+
+    <!-- ===== Page: Inspiration ===== -->
+    <div class="page" id="page-inspiration">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          添加灵感
+        </div>
+        <div class="upload-area" onclick="document.getElementById('inspirationFile').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <div class="upload-text">点击上传参考图片</div>
+          <div class="upload-hint">自动压缩至800px宽，最多30张</div>
+        </div>
+        <input type="file" id="inspirationFile" accept="image/*" style="display:none" onchange="handleInspirationUpload(event)">
+        <div class="form-group" style="margin-top:12px">
+          <label class="form-label">描述文字（自动猜测风格标签）</label>
+          <input type="text" class="form-input" id="inspirationDesc" placeholder="例：暖色调原木风客厅，大面积留白..." oninput="suggestTags()">
+          <div class="tag-suggestions" id="tagSuggestions"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">手动选择风格标签</label>
+          <div id="manualTags" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('')">全部</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('收藏')">收藏</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('侘寂')">侘寂</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('中古')">中古</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('现代')">现代</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('简约')">简约</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('日式')">日式</button>
+        <button class="btn btn-outline btn-sm" onclick="filterInspiration('北欧')">北欧</button>
+      </div>
+
+      <div class="inspiration-grid" id="inspirationGrid" data-sp-bindable="database" data-sp-database-id="rB6utjSlXcA1yqB0K4BG7L">
+        <div class="todo-empty">暂无灵感图片</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Bottom Tab (Mobile) ===== -->
+  <nav class="bottom-tab" id="bottomTab">
+    <div class="bottom-tab-item active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>首页</div>
+    <div class="bottom-tab-item" data-page="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="12" width="12" height="4" rx="1"/></svg>进度</div>
+    <div class="bottom-tab-item" data-page="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7H3V5h12"/></svg>待办</div>
+    <div class="bottom-tab-item" data-page="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>预算</div>
+    <div class="bottom-tab-item" data-page="inspiration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>灵感</div>
+  </nav>
+</div>
+
+<!-- ===== Modal: Edit Todo ===== -->
+<div class="modal-overlay" id="modalEditTodo">
+  <div class="modal">
+    <div class="modal-title">
+      <span>编辑待办</span>
+      <button class="modal-close" onclick="closeModal('modalEditTodo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <input type="hidden" id="editTodoId">
+    <div class="form-group"><label class="form-label">任务名称</label><input type="text" class="form-input" id="editTodoTitle"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">施工阶段</label>
+        <select class="form-select" id="editTodoStage"><option value="">无(日常)</option><option value="设计">设计</option><option value="拆改">拆改</option><option value="水电">水电</option><option value="泥木">泥木</option><option value="油漆">油漆</option><option value="安装">安装</option><option value="软装">软装</option><option value="完工">完工</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">优先级</label>
+        <select class="form-select" id="editTodoPriority"><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">分类</label>
+        <select class="form-select" id="editTodoCategory"><option value="工程">工程</option><option value="采购">采购</option><option value="联系">联系</option><option value="其他">其他</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">截止日期</label><input type="date" class="form-input" id="editTodoDue"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">真实开始日</label><input type="date" class="form-input" id="editTodoStart"></div>
+      <div class="form-group"><label class="form-label">真实完成日</label><input type="date" class="form-input" id="editTodoEnd"></div>
+    </div>
+    <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="editTodoNotes"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger btn-sm" onclick="deleteTodoFromModal()">删除</button>
+      <button class="btn btn-outline" onclick="closeModal('modalEditTodo')">取消</button>
+      <button class="btn btn-primary" onclick="saveTodo()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: Edit Budget ===== -->
+<div class="modal-overlay" id="modalEditBudget">
+  <div class="modal">
+    <div class="modal-title">
+      <span>编辑预算项</span>
+      <button class="modal-close" onclick="closeModal('modalEditBudget')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <input type="hidden" id="editBudgetId">
+    <div class="form-group"><label class="form-label">项目名称</label><input type="text" class="form-input" id="editBudgetName"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">预算分类</label>
+        <select class="form-select" id="editBudgetCategory"><option value="主材">主材</option><option value="辅材">辅材</option><option value="人工">人工</option><option value="家具家电">家具家电</option><option value="软装">软装</option><option value="其他">其他</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">施工阶段</label>
+        <select class="form-select" id="editBudgetStage"><option value="">无</option><option value="设计">设计</option><option value="拆改">拆改</option><option value="水电">水电</option><option value="泥木">泥木</option><option value="油漆">油漆</option><option value="安装">安装</option><option value="软装">软装</option><option value="完工">完工</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">预算金额</label><input type="number" class="form-input" id="editBudgetAmount"></div>
+      <div class="form-group"><label class="form-label">实际花销</label><input type="number" class="form-input" id="editBudgetActual"></div>
+    </div>
+    <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="editBudgetNotes"></div>
+    <div class="form-actions">
+      <button class="btn btn-danger btn-sm" onclick="deleteBudgetFromModal()">删除</button>
+      <button class="btn btn-outline" onclick="closeModal('modalEditBudget')">取消</button>
+      <button class="btn btn-primary" onclick="saveBudget()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: Edit Profile ===== -->
+<div class="modal-overlay" id="modalEditProfile">
+  <div class="modal">
+    <div class="modal-title">
+      <span>编辑装修档案</span>
+      <button class="modal-close" onclick="closeModal('modalEditProfile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <input type="hidden" id="editProfileId">
+    <div class="form-group"><label class="form-label">装修风格</label><input type="text" class="form-input" id="editPfStyle" placeholder="如：中古侘寂风"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">面积(㎡)</label><input type="number" class="form-input" id="editPfArea"></div>
+      <div class="form-group"><label class="form-label">户型</label><input type="text" class="form-input" id="editPfLayout" placeholder="如：三室两厅"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">总预算(¥)</label><input type="number" class="form-input" id="editPfBudget"></div>
+      <div class="form-group"><label class="form-label">装修方式</label>
+        <select class="form-select" id="editPfMethod"><option value="全包">全包</option><option value="半包">半包</option><option value="清包">清包</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">开工日期</label><input type="date" class="form-input" id="editPfStartDate"></div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalEditProfile')">取消</button>
+      <button class="btn btn-primary" onclick="saveProfile()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Confirm Dialog ===== -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">确认操作</div>
+    <div class="confirm-msg" id="confirmMsg">确定要执行此操作吗？</div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Database IDs (from create_database.py) =====
+var DB_TASKS = 'LcXCvQsKmghxkHYjhtvDcu';
+var DB_BUDGET = 'T5ZdlmdLWKNpjGLS44ITV3';
+var DB_INSPIRATION = 'rB6utjSlXcA1yqB0K4BG7L';
+var DB_PROFILE = 'SbaTvQyXzsJfwGsbk45m1u';
+
+// ===== SDK Detection =====
+var hasSDK = typeof window.__SMART_PAGE__ !== 'undefined' && window.__SMART_PAGE__ && window.__SMART_PAGE__.database;
+var db = hasSDK ? window.__SMART_PAGE__.database : null;
+var SCHEMA_OPTIONS = {};
+
+// ===== localStorage =====
+var LS = {TASKS:'wb_reno_tasks',BUDGET:'wb_reno_budget',INSPIRATION:'wb_reno_insp',PROFILE:'wb_reno_profile'};
+
+// ===== Data Stores =====
+var taskData = [], budgetData = [], inspirationData = [], profileData = {};
+var STAGES = ['设计','拆改','水电','泥木','油漆','安装','软装','完工'];
+var STAGE_COLORS = ['#7A6A52','#C0613E','#5B8DB8','#A0937B','#C49A3C','#8B9A7A','#B5907A','#6B8E5A'];
+var budgetView = 'category';
+var inspirationFilter = '';
+var selectedTags = [];
+
+// ===== Sample Data (for offline fallback) =====
+var SAMPLE_DATA = {
+  tasks: [
+    {id:'t1',record_id:'t1','任务名称':'平面布局设计定稿','施工阶段':'设计','优先级':'P0','分类':'工程','截止日期':'2026-08-20T00:00:00Z','已完成':true,'真实开始日':'2026-08-10T00:00:00Z','真实完成日':'2026-08-15T00:00:00Z','备注':'已确认三版方案'},
+    {id:'t2',record_id:'t2','任务名称':'水电交底会议','施工阶段':'设计','优先级':'P1','分类':'联系','截止日期':'2026-08-22T00:00:00Z','已完成':true,'真实开始日':'2026-08-20T00:00:00Z','真实完成日':'2026-08-20T00:00:00Z','备注':'工长、设计师到场'},
+    {id:'t3',record_id:'t3','任务名称':'客餐厅墙体拆除','施工阶段':'拆改','优先级':'P0','分类':'工程','截止日期':'2026-08-25T00:00:00Z','已完成':false,'真实开始日':'2026-08-23T00:00:00Z','真实完成日':null,'备注':'注意承重墙不可动'},
+    {id:'t4',record_id:'t4','任务名称':'联系全屋定制商家确认尺寸','施工阶段':'日常','优先级':'P1','分类':'联系','截止日期':'2026-08-24T00:00:00Z','已完成':false,'真实开始日':null,'真实完成日':null,'备注':'逾期未完成，需尽快联系'},
+    {id:'t5',record_id:'t5','任务名称':'水管电线材料采购','施工阶段':'水电','优先级':'P0','分类':'采购','截止日期':'2026-08-28T00:00:00Z','已完成':false,'真实开始日':null,'真实完成日':null,'备注':'水电材料清单已出'},
+    {id:'t6',record_id:'t6','任务名称':'水管走管施工','施工阶段':'水电','优先级':'P0','分类':'工程','截止日期':'2026-09-05T00:00:00Z','已完成':false,'真实开始日':null,'真实完成日':null,'备注':'预计3天完成'},
+    {id:'t7',record_id:'t7','任务名称':'开关插座点位确认','施工阶段':'水电','优先级':'P1','分类':'联系','截止日期':'2026-08-30T00:00:00Z','已完成':false,'真实开始日':null,'真实完成日':null,'备注':'需与设计师核对'}
+  ],
+  budget: [
+    {id:'b1',record_id:'b1','项目名称':'全屋瓷砖','预算分类':'主材','施工阶段':'泥木','预算金额':12000,'实际花销':13500,'备注':'品牌升级超支'},
+    {id:'b2',record_id:'b2','项目名称':'水电材料','预算分类':'辅材','施工阶段':'水电','预算金额':8000,'实际花销':7500,'备注':''},
+    {id:'b3',record_id:'b3','项目名称':'拆除人工费','预算分类':'人工','施工阶段':'拆改','预算金额':3000,'实际花销':3000,'备注':''},
+    {id:'b4',record_id:'b4','项目名称':'全屋定制柜','预算分类':'家具家电','施工阶段':'安装','预算金额':50000,'实际花销':0,'备注':'未付款，待量尺'},
+    {id:'b5',record_id:'b5','项目名称':'乳胶漆','预算分类':'主材','施工阶段':'油漆','预算金额':3000,'实际花销':0,'备注':''},
+    {id:'b6',record_id:'b6','项目名称':'设计费','预算分类':'其他','施工阶段':'设计','预算金额':8000,'实际花销':8000,'备注':'已结清'}
+  ],
+  inspiration: [
+    {id:'i1',record_id:'i1','图片':null,'风格标签':['侘寂','中古'],'描述':'暖色调原木风客厅，大面积留白，微水泥墙面','收藏':true},
+    {id:'i2',record_id:'i2','图片':null,'风格标签':['简约','北欧'],'描述':'白色柜体搭配木色台面，嵌入式设计','收藏':false},
+    {id:'i3',record_id:'i3','图片':null,'风格标签':['日式','侘寂'],'描述':'和室风格榻榻米房间，障子门','收藏':true}
+  ],
+  profile: {id:'p1',record_id:'p1','风格':'中古侘寂风','面积':89,'户型号':'三室两厅一卫','总预算':150000,'装修方式':'半包','开工日期':'2026-08-10T00:00:00Z'}
+};
+
+// ===== Utilities =====
+function showToast(msg, isError) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(function(){ t.className = 'toast'; }, 2500);
+}
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function openConfirm(title, msg, callback) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  var btn = document.getElementById('confirmBtn');
+  btn.onclick = function(){ callback(); closeConfirm(); };
+  document.getElementById('confirmOverlay').classList.add('active');
+}
+function closeConfirm(){ document.getElementById('confirmOverlay').classList.remove('active'); }
+function fmtDate(iso) {
+  if (!iso) return '--';
+  try { var d = new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  catch(e) { return '--'; }
+}
+function fmtMoney(n) {
+  if (n === null || n === undefined || isNaN(n)) return '¥0';
+  return '¥' + Number(n).toLocaleString('zh-CN', {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function daysBetween(d1, d2) {
+  var t = d1.getTime() - d2.getTime();
+  return Math.round(t / (1000*60*60*24));
+}
+function genId() { return 'local_' + Date.now() + '_' + Math.random().toString(36).substr(2,6); }
+
+// ===== SVG Icons =====
+var ICO_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+var ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+var ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
+var ICO_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+var ICO_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+
+// ===== Navigation =====
+var PAGE_TITLES = {home:'首页概览',progress:'施工进度',todo:'待办清单',budget:'预算管理',inspiration:'灵感库'};
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.sidebar-nav-item, .bottom-tab-item').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-page') === page);
+  });
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page];
+  if (page === 'home') renderHome();
+  if (page === 'progress') renderProgress();
+  if (page === 'todo') renderTodoList();
+  if (page === 'budget') renderBudget();
+  if (page === 'inspiration') renderInspiration();
+}
+document.querySelectorAll('.sidebar-nav-item, .bottom-tab-item').forEach(function(n){
+  n.addEventListener('click', function(){ switchPage(n.getAttribute('data-page')); });
+});
+
+// ===== Data Loading =====
+function loadDataAll() {
+  setSyncStatus('loading');
+  if (hasSDK) {
+    // Load schema for select/multi_select options
+    var schemaPromises = [DB_TASKS, DB_BUDGET, DB_INSPIRATION, DB_PROFILE].map(function(dbId) {
+      return db.getSchema({databaseId: dbId}).then(function(schema){
+        (schema.properties || []).forEach(function(f){
+          if ((f.type === 'select' || f.type === 'multi_select') && f.config && f.config.options) {
+            SCHEMA_OPTIONS[f.name] = f.config.options;
+          }
+        });
+      }).catch(function(e){ console.error('schema load fail', e); });
+    });
+    Promise.all(schemaPromises).then(function(){
+      return Promise.all([
+        db.query({databaseId: DB_TASKS, pageSize: 100}),
+        db.query({databaseId: DB_BUDGET, pageSize: 100}),
+        db.query({databaseId: DB_INSPIRATION, pageSize: 100}),
+        db.query({databaseId: DB_PROFILE, pageSize: 10})
+      ]);
+    }).then(function(results){
+      taskData = (results[0].results || []).map(normalizeTask);
+      budgetData = (results[1].results || []).map(normalizeBudget);
+      inspirationData = (results[2].results || []).map(normalizeInspiration);
+      var pRows = results[3].results || [];
+      profileData = pRows.length > 0 ? normalizeProfile(pRows[0]) : {};
+      setSyncStatus('on');
+      renderAll();
+    }).catch(function(e){
+      console.error('data load fail', e);
+      setSyncStatus('off');
+      loadLocalData();
+      renderAll();
+    });
+  } else {
+    setSyncStatus('off');
+    loadLocalData();
+    renderAll();
+  }
+}
+
+function setSyncStatus(state) {
+  var dots = document.querySelectorAll('.sync-dot');
+  var texts = document.querySelectorAll('#syncText, #syncStatusMobile span:last-child');
+  dots.forEach(function(d){
+    d.className = 'sync-dot' + (state === 'off' ? ' off' : state === 'loading' ? ' loading' : '');
+  });
+  texts.forEach(function(t){ t.textContent = state === 'off' ? '离线模式' : state === 'loading' ? '同步中...' : '已同步'; });
+}
+
+function loadLocalData() {
+  try {
+    taskData = JSON.parse(localStorage.getItem(LS.TASKS) || 'null') || SAMPLE_DATA.tasks.slice();
+    budgetData = JSON.parse(localStorage.getItem(LS.BUDGET) || 'null') || SAMPLE_DATA.budget.slice();
+    inspirationData = JSON.parse(localStorage.getItem(LS.INSPIRATION) || 'null') || SAMPLE_DATA.inspiration.slice();
+    profileData = JSON.parse(localStorage.getItem(LS.PROFILE) || 'null') || Object.assign({}, SAMPLE_DATA.profile);
+  } catch(e) {
+    taskData = SAMPLE_DATA.tasks.slice();
+    budgetData = SAMPLE_DATA.budget.slice();
+    inspirationData = SAMPLE_DATA.inspiration.slice();
+    profileData = Object.assign({}, SAMPLE_DATA.profile);
+  }
+}
+
+function saveLocalData(type) {
+  if (hasSDK) return;
+  try {
+    if (type === 'tasks' || type === 'all') localStorage.setItem(LS.TASKS, JSON.stringify(taskData));
+    if (type === 'budget' || type === 'all') localStorage.setItem(LS.BUDGET, JSON.stringify(budgetData));
+    if (type === 'inspiration' || type === 'all') localStorage.setItem(LS.INSPIRATION, JSON.stringify(inspirationData));
+    if (type === 'profile' || type === 'all') localStorage.setItem(LS.PROFILE, JSON.stringify(profileData));
+  } catch(e) { console.error('local save fail', e); }
+}
+
+// ===== Data Normalization =====
+function normalizeTask(r) {
+  return {
+    id: r._id || r.record_id || r.id,
+    record_id: r._id || r.record_id || r.id,
+    '任务名称': r['任务名称'] || '',
+    '施工阶段': r['施工阶段'] || '',
+    '优先级': r['优先级'] || 'P1',
+    '分类': r['分类'] || '其他',
+    '截止日期': r['截止日期'] || null,
+    '已完成': r['已完成'] === true || r['已完成'] === 'true',
+    '真实开始日': r['真实开始日'] || null,
+    '真实完成日': r['真实完成日'] || null,
+    '备注': r['备注'] || ''
+  };
+}
+function normalizeBudget(r) {
+  return {
+    id: r._id || r.record_id || r.id,
+    record_id: r._id || r.record_id || r.id,
+    '项目名称': r['项目名称'] || '',
+    '预算分类': r['预算分类'] || '其他',
+    '施工阶段': r['施工阶段'] || '',
+    '预算金额': r['预算金额'] || 0,
+    '实际花销': r['实际花销'] || 0,
+    '备注': r['备注'] || ''
+  };
+}
+function normalizeInspiration(r) {
+  var imgUrl = '';
+  if (r['图片'] && Array.isArray(r['图片']) && r['图片'][0]) imgUrl = r['图片'][0].imageUrl || '';
+  var tags = r['风格标签'] || [];
+  if (!Array.isArray(tags)) tags = tags ? [tags] : [];
+  return {
+    id: r._id || r.record_id || r.id,
+    record_id: r._id || r.record_id || r.id,
+    '图片': imgUrl,
+    '风格标签': tags,
+    '描述': r['描述'] || '',
+    '收藏': r['收藏'] === true || r['收藏'] === 'true'
+  };
+}
+function normalizeProfile(r) {
+  return {
+    id: r._id || r.record_id || r.id,
+    record_id: r._id || r.record_id || r.id,
+    '风格': r['风格'] || '',
+    '面积': r['面积'] || 0,
+    '户型号': r['户型号'] || '',
+    '总预算': r['总预算'] || 0,
+    '装修方式': r['装修方式'] || '',
+    '开工日期': r['开工日期'] || null
+  };
+}
+
+// ===== Render All =====
+function renderAll() { renderHome(); }
+function renderHome() {
+  renderTodayList();
+  renderDataCards();
+  renderOverBudgetAlert();
+  renderProfile();
+}
+
+// ===== Today List =====
+function renderTodayList() {
+  var today = new Date(todayStr() + 'T00:00:00Z');
+  var todayItems = taskData.filter(function(t){
+    if (t['已完成']) return false;
+    var due = t['截止日期'];
+    if (!due) return false;
+    var dueDate = new Date(due);
+    return dueDate <= new Date(today.getTime() + 86400000);
+  }).sort(function(a,b){
+    var da = a['截止日期'] ? new Date(a['截止日期']).getTime() : Infinity;
+    var db = b['截止日期'] ? new Date(b['截止日期']).getTime() : Infinity;
+    return da - db;
+  });
+  var container = document.getElementById('todayList');
+  if (todayItems.length === 0) {
+    container.innerHTML = '<div class="today-empty">今天暂无待处理事项，太棒了！</div>';
+    return;
+  }
+  container.innerHTML = todayItems.map(function(t){
+    var due = t['截止日期'] ? new Date(t['截止日期']) : null;
+    var isOverdue = due && due < today;
+    var stageBadge = t['施工阶段'] && t['施工阶段'] !== '日常' ? '<span class="today-item-badge badge-stage">'+t['施工阶段']+'</span>' : '';
+    var priBadge = '<span class="today-item-badge badge-priority-'+(t['优先级']||'P1').toLowerCase()+'">'+(t['优先级']||'P1')+'</span>';
+    var dueBadge = isOverdue ? '<span class="today-item-badge badge-overdue">逾期</span>' : '<span class="today-item-badge badge-today">今天</span>';
+    return '<div class="today-item'+(isOverdue?' overdue':'')+'">'
+      + '<div class="today-item-check" onclick="toggleTodo(\''+t.record_id+'\')"></div>'
+      + '<div class="today-item-content">'
+      + '<div class="today-item-title">'+escapeHtml(t['任务名称'])+'</div>'
+      + '<div class="today-item-meta">'+dueBadge+stageBadge+priBadge+'截止 '+fmtDate(t['截止日期'])+'</div>'
+      + '</div>'
+      + '<div class="today-item-action"><button class="btn btn-primary btn-sm" onclick="toggleTodo(\''+t.record_id+'\')">完成</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+function renderDataCards() {
+  var completed = taskData.filter(function(t){ return t['已完成']; }).length;
+  var total = taskData.length;
+  var progress = total > 0 ? Math.round(completed/total*100) : 0;
+  document.getElementById('cardProgress').textContent = progress + '%';
+  document.getElementById('cardProgressSub').textContent = completed+'/'+total+' 项完成';
+
+  var totalBudget = (profileData['总预算'] || 0);
+  var totalSpent = budgetData.reduce(function(s,b){ return s + (Number(b['实际花销'])||0); }, 0);
+  var balance = totalBudget - totalSpent;
+  document.getElementById('cardSpent').textContent = fmtMoney(totalSpent);
+  document.getElementById('cardSpentSub').textContent = '总预算 '+fmtMoney(totalBudget);
+  document.getElementById('cardBalance').textContent = fmtMoney(balance);
+  document.getElementById('cardBalance').className = 'data-card-value ' + (balance < 0 ? 'danger' : 'success');
+  var execRate = totalBudget > 0 ? Math.round(totalSpent/totalBudget*100) : 0;
+  document.getElementById('cardBalanceSub').textContent = '执行率 '+execRate+'%';
+
+  var pending = taskData.filter(function(t){ return !t['已完成']; }).length;
+  var overdue = taskData.filter(function(t){
+    if (t['已完成']) return false;
+    var due = t['截止日期'];
+    if (!due) return false;
+    return new Date(due) < new Date(todayStr()+'T00:00:00Z');
+  }).length;
+  document.getElementById('cardPending').textContent = pending;
+  document.getElementById('cardPendingSub').textContent = overdue+' 项逾期';
+}
+
+function renderOverBudgetAlert() {
+  var overItems = budgetData.filter(function(b){
+    var budget = Number(b['预算金额'])||0;
+    var actual = Number(b['实际花销'])||0;
+    return budget > 0 && actual > budget;
+  });
+  var alertDiv = document.getElementById('overBudgetAlert');
+  if (overItems.length === 0) { alertDiv.style.display = 'none'; return; }
+  alertDiv.style.display = 'block';
+  document.getElementById('overBudgetList').innerHTML = overItems.map(function(b){
+    var over = (Number(b['实际花销'])||0) - (Number(b['预算金额'])||0);
+    return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--danger)">'
+      + '<span>'+escapeHtml(b['项目名称'])+' <span style="color:var(--text-muted)">('+escapeHtml(b['预算分类'])+')</span></span>'
+      + '<span>超支 '+fmtMoney(over)+'</span>'
+      + '</div>';
+  }).join('');
+}
+
+function renderProfile() {
+  document.getElementById('pfStyle').textContent = profileData['风格'] || '--';
+  document.getElementById('pfArea').textContent = profileData['面积'] ? profileData['面积']+'㎡' : '--';
+  document.getElementById('pfLayout').textContent = profileData['户型号'] || '--';
+  document.getElementById('pfBudget').textContent = fmtMoney(profileData['总预算'] || 0);
+  document.getElementById('pfMethod').textContent = profileData['装修方式'] || '--';
+  document.getElementById('pfStartDate').textContent = fmtDate(profileData['开工日期']);
+  var cd = document.getElementById('pfCountdown');
+  if (profileData['开工日期']) {
+    var start = new Date(profileData['开工日期']);
+    var now = new Date(todayStr()+'T00:00:00Z');
+    var days = daysBetween(start, now);
+    if (days > 0) cd.textContent = '还有'+days+'天';
+    else if (days === 0) cd.textContent = '今天开工';
+    else cd.textContent = '已开工'+Math.abs(days)+'天';
+  } else { cd.textContent = '--'; }
+}
+
+// ===== Progress Page (Gantt) =====
+function renderProgress() {
+  renderGantt();
+  renderStageGrid();
+}
+
+function renderGantt() {
+  var allDates = [];
+  taskData.forEach(function(t){
+    if (t['真实开始日']) allDates.push(new Date(t['真实开始日']));
+    if (t['真实完成日']) allDates.push(new Date(t['真实完成日']));
+  });
+  if (profileData['开工日期']) allDates.push(new Date(profileData['开工日期']));
+  allDates.push(new Date()); // today
+
+  if (allDates.length === 0) {
+    document.getElementById('ganttChart').innerHTML = '<div class="todo-empty">暂无施工数据</div>';
+    return;
+  }
+
+  var minDate = new Date(Math.min.apply(null, allDates.map(function(d){ return d.getTime(); })));
+  var maxDate = new Date(Math.max.apply(null, allDates.map(function(d){ return d.getTime(); })));
+  minDate.setDate(minDate.getDate() - 3);
+  maxDate.setDate(maxDate.getDate() + 7);
+  var totalDays = Math.max(1, daysBetween(maxDate, minDate));
+
+  // Build months
+  var months = [];
+  var cursor = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+  while (cursor <= maxDate) {
+    var monthEnd = new Date(cursor.getFullYear(), cursor.getMonth()+1, 0);
+    var startOffset = Math.max(0, daysBetween(cursor, minDate));
+    var endOffset = Math.min(totalDays, daysBetween(monthEnd, minDate)+1);
+    months.push({name: cursor.getMonth()+1+'月', start: startOffset, span: Math.max(1, endOffset-startOffset)});
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth()+1, 1);
+  }
+
+  // Today position
+  var todayOffset = daysBetween(new Date(todayStr()+'T00:00:00Z'), minDate);
+  var todayPct = Math.max(0, Math.min(100, todayOffset/totalDays*100));
+
+  // Build stage bars
+  var stageBars = STAGES.map(function(stage, idx){
+    var stageTasks = taskData.filter(function(t){ return t['施工阶段'] === stage; });
+    if (stageTasks.length === 0) return null;
+    var starts = stageTasks.map(function(t){ return t['真实开始日'] ? new Date(t['真实开始日']).getTime() : null; }).filter(function(x){ return x; });
+    var ends = stageTasks.map(function(t){ return t['真实完成日'] ? new Date(t['真实完成日']).getTime() : null; }).filter(function(x){ return x; });
+    if (starts.length === 0) return {stage:stage, idx:idx, noDates:true};
+    var stageStart = new Date(Math.min.apply(null, starts));
+    var stageEnd = ends.length > 0 ? new Date(Math.max.apply(null, ends)) : null;
+    var barStart = daysBetween(stageStart, minDate);
+    var barEnd = stageEnd ? daysBetween(stageEnd, minDate)+1 : barStart + Math.max(3, daysBetween(new Date(), stageStart)+1);
+    var completed = stageTasks.filter(function(t){ return t['已完成']; }).length;
+    var isDone = completed === stageTasks.length;
+    return {stage:stage, idx:idx, barStart:barStart, barWidth:Math.max(3,barEnd-barStart), completed:completed, total:stageTasks.length, isDone:isDone, noDates:false};
+  }).filter(function(x){ return x; });
+
+  var html = '<div class="gantt-header"><div class="gantt-stage-label">阶段</div><div class="gantt-timeline">';
+  months.forEach(function(m){ html += '<div class="gantt-month" style="flex:'+m.span+'">'+m.name+'</div>'; });
+  html += '</div></div><div class="gantt-rows">';
+
+  stageBars.forEach(function(bar){
+    var color = STAGE_COLORS[bar.idx] || '#7A6A52';
+    html += '<div class="gantt-row"><div class="gantt-row-label"><span class="stage-dot" style="background:'+color+'"></span>'+bar.stage+'</div>';
+    html += '<div class="gantt-bar-container">';
+    if (bar.noDates) {
+      html += '<div class="gantt-bar" style="left:0;width:100%;background:var(--border-light);color:var(--text-muted)">待定日期</div>';
+    } else {
+      var leftPct = bar.barStart/totalDays*100;
+      var widthPct = bar.barWidth/totalDays*100;
+      html += '<div class="gantt-bar'+(bar.isDone?' done':'')+'" style="left:'+leftPct+'%;width:'+widthPct+'%;background:'+color+'">'+bar.completed+'/'+bar.total+'</div>';
+    }
+    // Today line
+    html += '<div class="gantt-today-line" style="left:'+todayPct+'%"></div>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+
+  // Legend
+  html += '<div style="display:flex;gap:16px;margin-top:16px;font-size:12px;color:var(--text-muted)">';
+  html += '<span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--danger)"></span>今天</span>';
+  html += '<span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--primary);opacity:.6"></span>已完成阶段</span>';
+  html += '<span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></span>进行中</span>';
+  html += '</div>';
+
+  document.getElementById('ganttChart').innerHTML = html;
+}
+
+function renderStageGrid() {
+  var html = '';
+  STAGES.forEach(function(stage, idx){
+    var stageTasks = taskData.filter(function(t){ return t['施工阶段'] === stage; });
+    var color = STAGE_COLORS[idx];
+    var completed = stageTasks.filter(function(t){ return t['已完成']; }).length;
+    var progress = stageTasks.length > 0 ? Math.round(completed/stageTasks.length*100) : 0;
+    var starts = stageTasks.map(function(t){ return t['真实开始日']; }).filter(function(x){ return x; });
+    var ends = stageTasks.map(function(t){ return t['真实完成日']; }).filter(function(x){ return x; });
+    var startDate = starts.length > 0 ? new Date(Math.min.apply(null, starts.map(function(s){ return new Date(s).getTime(); }))) : null;
+    var endDate = ends.length > 0 ? new Date(Math.max.apply(null, ends.map(function(s){ return new Date(s).getTime(); }))) : null;
+
+    html += '<div class="stage-card" onclick="switchPage(\'todo\');document.getElementById(\'filterStage\').value=\''+stage+'\';renderTodoList();">';
+    html += '<div class="stage-card-header"><div class="stage-card-name"><span class="stage-dot" style="background:'+color+'"></span>'+stage+'</div>';
+    html += '<div class="stage-card-progress"><span class="stage-card-progress-text">'+progress+'%</span></div></div>';
+    html += '<div class="stage-progress-bar"><div class="stage-progress-fill" style="width:'+progress+'%;background:'+color+'"></div></div>';
+    html += '<div class="stage-card-meta"><span>'+completed+'/'+stageTasks.length+' 项</span><span>'+(startDate?fmtDate(startDate):'未开始')+(endDate?' ~ '+fmtDate(endDate):'')+'</span></div>';
+    if (stageTasks.length > 0) {
+      html += '<div class="stage-card-items">';
+      stageTasks.slice(0,4).forEach(function(t){
+        html += '<div class="stage-card-item"><div class="stage-card-item-check'+(t['已完成']?' done':'')+'" onclick="event.stopPropagation();toggleTodo(\''+t.record_id+'\')">'+(t['已完成']?ICO_CHECK:'')+'</div><div class="stage-card-item-title'+(t['已完成']?' done':'')+'">'+escapeHtml(t['任务名称'])+'</div></div>';
+      });
+      if (stageTasks.length > 4) html += '<div style="font-size:12px;color:var(--text-muted);padding:4px 8px">还有'+(stageTasks.length-4)+'项...</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  document.getElementById('stageGrid').innerHTML = html;
+}
+
+// ===== Todo Page =====
+function renderTodoList() {
+  var fStage = document.getElementById('filterStage').value;
+  var fPri = document.getElementById('filterPriority').value;
+  var fCat = document.getElementById('filterCategory').value;
+  var fStatus = document.getElementById('filterStatus').value;
+  var today = new Date(todayStr()+'T00:00:00Z');
+
+  var filtered = taskData.filter(function(t){
+    if (fStage && t['施工阶段'] !== fStage) return false;
+    if (fPri && t['优先级'] !== fPri) return false;
+    if (fCat && t['分类'] !== fCat) return false;
+    if (fStatus === 'pending' && t['已完成']) return false;
+    if (fStatus === 'done' && !t['已完成']) return false;
+    if (fStatus === 'overdue') {
+      if (t['已完成']) return false;
+      if (!t['截止日期']) return false;
+      return new Date(t['截止日期']) < today;
+    }
+    return true;
+  }).sort(function(a,b){
+    if (a['已完成'] !== b['已完成']) return a['已完成'] ? 1 : -1;
+    var pa = {P0:0,P1:1,P2:2}[a['优先级']] || 1;
+    var pb = {P0:0,P1:1,P2:2}[b['优先级']] || 1;
+    if (pa !== pb) return pa - pb;
+    var da = a['截止日期'] ? new Date(a['截止日期']).getTime() : Infinity;
+    var db = b['截止日期'] ? new Date(b['截止日期']).getTime() : Infinity;
+    return da - db;
+  });
+
+  var container = document.getElementById('todoList');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="todo-empty">暂无符合条件的待办</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(function(t){
+    var isOverdue = !t['已完成'] && t['截止日期'] && new Date(t['截止日期']) < today;
+    var stageBadge = t['施工阶段'] && t['施工阶段'] !== '日常' ? '<span class="today-item-badge badge-stage">'+t['施工阶段']+'</span>' : '<span class="today-item-badge" style="background:var(--border);color:var(--text-light)">日常</span>';
+    var priBadge = '<span class="today-item-badge badge-priority-'+(t['优先级']||'P1').toLowerCase()+'">'+(t['优先级']||'P1')+'</span>';
+    var catBadge = '<span class="today-item-badge" style="background:var(--bg-hover);color:var(--text-light)">'+t['分类']+'</span>';
+    var dueText = t['截止日期'] ? (isOverdue?'<span style="color:var(--danger)">逾期 '+fmtDate(t['截止日期'])+'</span>':'截止 '+fmtDate(t['截止日期'])) : '';
+    var startText = t['真实开始日'] ? '开始 '+fmtDate(t['真实开始日']) : '';
+    var endText = t['真实完成日'] ? '完成 '+fmtDate(t['真实完成日']) : '';
+
+    return '<div class="todo-item'+(isOverdue?' overdue':'')+(t['已完成']?' completed':'')+'">'
+      + '<div class="todo-checkbox'+(t['已完成']?' checked':'')+'" onclick="toggleTodo(\''+t.record_id+'\')">'+(t['已完成']?ICO_CHECK:'')+'</div>'
+      + '<div class="todo-content">'
+      + '<div class="todo-title-row"><span class="todo-title'+(t['已完成']?' done':'')+'">'+escapeHtml(t['任务名称'])+'</span>'
+      + '<div class="todo-badges">'+stageBadge+priBadge+catBadge+'</div></div>'
+      + '<div class="todo-meta">'+dueText+(startText?'&nbsp;|&nbsp;'+startText:'')+(endText?'&nbsp;|&nbsp;'+endText:'')+(t['备注']?'&nbsp;|&nbsp;'+escapeHtml(t['备注']):'')+'</div>'
+      + '</div>'
+      + '<div class="todo-actions"><button class="btn btn-icon btn-outline" onclick="editTodo(\''+t.record_id+'\')">'+ICO_EDIT+'</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+function addTodo() {
+  var title = document.getElementById('newTodoTitle').value.trim();
+  if (!title) { showToast('请输入任务名称', true); return; }
+  var stage = document.getElementById('newTodoStage').value || '日常';
+  var priority = document.getElementById('newTodoPriority').value || 'P1';
+  var category = document.getElementById('newTodoCategory').value || '其他';
+  var due = document.getElementById('newTodoDue').value;
+  var notes = document.getElementById('newTodoNotes').value.trim();
+
+  var newTask = {
+    '任务名称': title, '施工阶段': stage, '优先级': priority, '分类': category,
+    '截止日期': due ? due+'T00:00:00Z' : null, '已完成': false,
+    '真实开始日': null, '真实完成日': null, '备注': notes
+  };
+
+  if (hasSDK) {
+    db.addRecord({databaseId: DB_TASKS, properties: {
+      '任务名称': {text: title},
+      '施工阶段': {select: stage},
+      '优先级': {select: priority},
+      '分类': {select: category},
+      '截止日期': due ? {date: due+'T00:00:00Z'} : undefined,
+      '已完成': {checkbox: false},
+      '真实开始日': undefined,
+      '真实完成日': undefined,
+      '备注': {text: notes}
+    }}).then(function(){
+      showToast('添加成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('添加失败', true); console.error(e); });
+  } else {
+    var item = Object.assign({id: genId(), record_id: genId()}, newTask);
+    taskData.push(item);
+    saveLocalData('tasks');
+    renderAll();
+    renderTodoList();
+    showToast('添加成功');
+  }
+  // Clear inputs
+  document.getElementById('newTodoTitle').value = '';
+  document.getElementById('newTodoDue').value = '';
+  document.getElementById('newTodoNotes').value = '';
+}
+
+function toggleTodo(recordId) {
+  var task = taskData.find(function(t){ return t.record_id === recordId; });
+  if (!task) return;
+  var newCompleted = !task['已完成'];
+  if (hasSDK) {
+    var props = {'已完成': {checkbox: newCompleted}};
+    if (newCompleted && !task['真实完成日']) props['真实完成日'] = {date: todayStr()+'T00:00:00Z'};
+    if (!newCompleted && task['真实完成日']) props['真实完成日'] = undefined;
+    if (newCompleted && !task['真实开始日']) props['真实开始日'] = {date: todayStr()+'T00:00:00Z'};
+    db.updateRecord({databaseId: DB_TASKS, recordId: recordId, properties: props}).then(function(){
+      loadDataAll();
+      if (document.getElementById('page-todo').classList.contains('active')) renderTodoList();
+    }).catch(function(e){ showToast('更新失败', true); console.error(e); });
+  } else {
+    task['已完成'] = newCompleted;
+    if (newCompleted) {
+      if (!task['真实完成日']) task['真实完成日'] = todayStr()+'T00:00:00Z';
+      if (!task['真实开始日']) task['真实开始日'] = todayStr()+'T00:00:00Z';
+    }
+    saveLocalData('tasks');
+    renderAll();
+    renderTodoList();
+  }
+}
+
+function editTodo(recordId) {
+  var t = taskData.find(function(x){ return x.record_id === recordId; });
+  if (!t) return;
+  document.getElementById('editTodoId').value = recordId;
+  document.getElementById('editTodoTitle').value = t['任务名称'] || '';
+  document.getElementById('editTodoStage').value = t['施工阶段'] || '';
+  document.getElementById('editTodoPriority').value = t['优先级'] || 'P1';
+  document.getElementById('editTodoCategory').value = t['分类'] || '其他';
+  document.getElementById('editTodoDue').value = t['截止日期'] ? fmtDate(t['截止日期']) : '';
+  document.getElementById('editTodoStart').value = t['真实开始日'] ? fmtDate(t['真实开始日']) : '';
+  document.getElementById('editTodoEnd').value = t['真实完成日'] ? fmtDate(t['真实完成日']) : '';
+  document.getElementById('editTodoNotes').value = t['备注'] || '';
+  openModal('modalEditTodo');
+}
+
+function saveTodo() {
+  var recordId = document.getElementById('editTodoId').value;
+  var props = {
+    '任务名称': {text: document.getElementById('editTodoTitle').value.trim()},
+    '施工阶段': {select: document.getElementById('editTodoStage').value || '日常'},
+    '优先级': {select: document.getElementById('editTodoPriority').value},
+    '分类': {select: document.getElementById('editTodoCategory').value},
+    '备注': {text: document.getElementById('editTodoNotes').value.trim()}
+  };
+  var due = document.getElementById('editTodoDue').value;
+  if (due) props['截止日期'] = {date: due+'T00:00:00Z'};
+  var start = document.getElementById('editTodoStart').value;
+  if (start) props['真实开始日'] = {date: start+'T00:00:00Z'};
+  var end = document.getElementById('editTodoEnd').value;
+  if (end) props['真实完成日'] = {date: end+'T00:00:00Z'};
+
+  if (hasSDK) {
+    db.updateRecord({databaseId: DB_TASKS, recordId: recordId, properties: props}).then(function(){
+      closeModal('modalEditTodo');
+      showToast('保存成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('保存失败', true); console.error(e); });
+  } else {
+    var t = taskData.find(function(x){ return x.record_id === recordId; });
+    if (t) {
+      t['任务名称'] = props['任务名称'].text;
+      t['施工阶段'] = props['施工阶段'].select;
+      t['优先级'] = props['优先级'].select;
+      t['分类'] = props['分类'].select;
+      t['备注'] = props['备注'].text;
+      if (due) t['截止日期'] = due+'T00:00:00Z'; else delete t['截止日期'];
+      if (start) t['真实开始日'] = start+'T00:00:00Z'; else delete t['真实开始日'];
+      if (end) t['真实完成日'] = end+'T00:00:00Z'; else delete t['真实完成日'];
+      saveLocalData('tasks');
+      renderAll();
+      renderTodoList();
+    }
+    closeModal('modalEditTodo');
+    showToast('保存成功');
+  }
+}
+
+function deleteTodoFromModal() {
+  var recordId = document.getElementById('editTodoId').value;
+  openConfirm('删除待办', '确定要删除这条待办吗？此操作不可撤销。', function(){
+    if (hasSDK) {
+      db.deleteRecord({databaseId: DB_TASKS, recordId: recordId}).then(function(){
+        closeModal('modalEditTodo');
+        showToast('已删除');
+        loadDataAll();
+      }).catch(function(e){ showToast('删除失败', true); console.error(e); });
+    } else {
+      taskData = taskData.filter(function(t){ return t.record_id !== recordId; });
+      saveLocalData('tasks');
+      renderAll();
+      renderTodoList();
+      closeModal('modalEditTodo');
+      showToast('已删除');
+    }
+  });
+}
+
+// ===== Budget Page =====
+function setBudgetView(view) {
+  budgetView = view;
+  document.getElementById('btnViewCategory').classList.toggle('btn-primary', view === 'category');
+  document.getElementById('btnViewCategory').classList.toggle('btn-outline', view !== 'category');
+  document.getElementById('btnViewStage').classList.toggle('btn-primary', view === 'stage');
+  document.getElementById('btnViewStage').classList.toggle('btn-outline', view !== 'stage');
+  renderBudget();
+}
+
+function renderBudget() {
+  var totalBudget = budgetData.reduce(function(s,b){ return s + (Number(b['预算金额'])||0); }, 0);
+  var totalSpent = budgetData.reduce(function(s,b){ return s + (Number(b['实际花销'])||0); }, 0);
+  var balance = totalBudget - totalSpent;
+  var execRate = totalBudget > 0 ? Math.round(totalSpent/totalBudget*100) : 0;
+  var overCount = budgetData.filter(function(b){ return (Number(b['实际花销'])||0) > (Number(b['预算金额'])||0) && (Number(b['预算金额'])||0) > 0; }).length;
+
+  var summaryHtml = '<div class="budget-summary-card"><div class="budget-summary-label">总预算</div><div class="budget-summary-value" style="color:var(--primary)">'+fmtMoney(totalBudget)+'</div></div>'
+    + '<div class="budget-summary-card"><div class="budget-summary-label">已花销</div><div class="budget-summary-value">'+fmtMoney(totalSpent)+'</div></div>'
+    + '<div class="budget-summary-card'+(balance<0?' budget-over-budget':'')+'"><div class="budget-summary-label">结余</div><div class="budget-summary-value '+(balance<0?'danger':'success')+'">'+fmtMoney(balance)+'</div></div>'
+    + '<div class="budget-summary-card"><div class="budget-summary-label">执行率</div><div class="budget-summary-value" style="color:'+(execRate>100?'var(--danger)':'var(--primary)')+'">'+execRate+'%</div><div class="data-card-sub">'+overCount+'项超支</div></div>';
+  document.getElementById('budgetSummary').innerHTML = summaryHtml;
+
+  // Group by category or stage
+  var groups = {};
+  budgetData.forEach(function(b){
+    var key = budgetView === 'category' ? (b['预算分类'] || '其他') : (b['施工阶段'] || '未分类');
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(b);
+  });
+
+  var html = '<div class="budget-list">';
+  Object.keys(groups).sort().forEach(function(key){
+    var items = groups[key];
+    var gBudget = items.reduce(function(s,b){ return s+(Number(b['预算金额'])||0); }, 0);
+    var gSpent = items.reduce(function(s,b){ return s+(Number(b['实际花销'])||0); }, 0);
+    html += '<div class="budget-group-header"><span>'+key+'</span><span>'+fmtMoney(gSpent)+' / '+fmtMoney(gBudget)+'</span></div>';
+    items.forEach(function(b){
+      var budget = Number(b['预算金额'])||0;
+      var actual = Number(b['实际花销'])||0;
+      var isOver = budget > 0 && actual > budget;
+      html += '<div class="budget-item'+(isOver?' over':'')+'" onclick="editBudget(\''+b.record_id+'\')">'
+        + '<div class="budget-item-content"><div class="budget-item-name">'+escapeHtml(b['项目名称'])+'</div>'
+        + '<div class="budget-item-meta"><span>'+escapeHtml(b['预算分类'])+'</span>'+(b['施工阶段']?'<span>'+b['施工阶段']+'</span>':'')+(b['备注']?'<span>'+escapeHtml(b['备注'])+'</span>':'')+'</div></div>'
+        + '<div class="budget-item-amount"><div class="budget-item-budget">预算 '+fmtMoney(budget)+'</div><div class="budget-item-actual'+(isOver?' over':'')+'">'+fmtMoney(actual)+'</div></div>'
+        + '</div>';
+    });
+  });
+  html += '</div>';
+  document.getElementById('budgetListContainer').innerHTML = html;
+}
+
+function addBudget() {
+  var name = document.getElementById('newBudgetName').value.trim();
+  if (!name) { showToast('请输入项目名称', true); return; }
+  var category = document.getElementById('newBudgetCategory').value || '其他';
+  var stage = document.getElementById('newBudgetStage').value || '';
+  var amount = parseFloat(document.getElementById('newBudgetAmount').value) || 0;
+  var actual = parseFloat(document.getElementById('newBudgetActual').value) || 0;
+  var notes = document.getElementById('newBudgetNotes').value.trim();
+
+  if (hasSDK) {
+    db.addRecord({databaseId: DB_BUDGET, properties: {
+      '项目名称': {text: name},
+      '预算分类': {select: category},
+      '施工阶段': stage ? {select: stage} : undefined,
+      '预算金额': {currency: amount},
+      '实际花销': {currency: actual},
+      '备注': {text: notes}
+    }}).then(function(){
+      showToast('添加成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('添加失败', true); console.error(e); });
+  } else {
+    var item = {id: genId(), record_id: genId(), '项目名称': name, '预算分类': category, '施工阶段': stage, '预算金额': amount, '实际花销': actual, '备注': notes};
+    budgetData.push(item);
+    saveLocalData('budget');
+    renderBudget();
+    renderAll();
+    showToast('添加成功');
+  }
+  document.getElementById('newBudgetName').value = '';
+  document.getElementById('newBudgetAmount').value = '';
+  document.getElementById('newBudgetActual').value = '';
+  document.getElementById('newBudgetNotes').value = '';
+}
+
+function editBudget(recordId) {
+  var b = budgetData.find(function(x){ return x.record_id === recordId; });
+  if (!b) return;
+  document.getElementById('editBudgetId').value = recordId;
+  document.getElementById('editBudgetName').value = b['项目名称'] || '';
+  document.getElementById('editBudgetCategory').value = b['预算分类'] || '其他';
+  document.getElementById('editBudgetStage').value = b['施工阶段'] || '';
+  document.getElementById('editBudgetAmount').value = b['预算金额'] || '';
+  document.getElementById('editBudgetActual').value = b['实际花销'] || '';
+  document.getElementById('editBudgetNotes').value = b['备注'] || '';
+  openModal('modalEditBudget');
+}
+
+function saveBudget() {
+  var recordId = document.getElementById('editBudgetId').value;
+  var props = {
+    '项目名称': {text: document.getElementById('editBudgetName').value.trim()},
+    '预算分类': {select: document.getElementById('editBudgetCategory').value},
+    '施工阶段': {select: document.getElementById('editBudgetStage').value || ''},
+    '预算金额': {currency: parseFloat(document.getElementById('editBudgetAmount').value)||0},
+    '实际花销': {currency: parseFloat(document.getElementById('editBudgetActual').value)||0},
+    '备注': {text: document.getElementById('editBudgetNotes').value.trim()}
+  };
+  if (hasSDK) {
+    db.updateRecord({databaseId: DB_BUDGET, recordId: recordId, properties: props}).then(function(){
+      closeModal('modalEditBudget');
+      showToast('保存成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('保存失败', true); console.error(e); });
+  } else {
+    var b = budgetData.find(function(x){ return x.record_id === recordId; });
+    if (b) {
+      b['项目名称'] = props['项目名称'].text;
+      b['预算分类'] = props['预算分类'].select;
+      b['施工阶段'] = props['施工阶段'].select;
+      b['预算金额'] = props['预算金额'].currency;
+      b['实际花销'] = props['实际花销'].currency;
+      b['备注'] = props['备注'].text;
+      saveLocalData('budget');
+      renderBudget();
+      renderAll();
+    }
+    closeModal('modalEditBudget');
+    showToast('保存成功');
+  }
+}
+
+function deleteBudgetFromModal() {
+  var recordId = document.getElementById('editBudgetId').value;
+  openConfirm('删除预算项', '确定要删除这条预算项吗？', function(){
+    if (hasSDK) {
+      db.deleteRecord({databaseId: DB_BUDGET, recordId: recordId}).then(function(){
+        closeModal('modalEditBudget');
+        showToast('已删除');
+        loadDataAll();
+      }).catch(function(e){ showToast('删除失败', true); console.error(e); });
+    } else {
+      budgetData = budgetData.filter(function(b){ return b.record_id !== recordId; });
+      saveLocalData('budget');
+      renderBudget();
+      renderAll();
+      closeModal('modalEditBudget');
+      showToast('已删除');
+    }
+  });
+}
+
+// ===== Profile =====
+function editProfile() {
+  document.getElementById('editProfileId').value = profileData.record_id || '';
+  document.getElementById('editPfStyle').value = profileData['风格'] || '';
+  document.getElementById('editPfArea').value = profileData['面积'] || '';
+  document.getElementById('editPfLayout').value = profileData['户型号'] || '';
+  document.getElementById('editPfBudget').value = profileData['总预算'] || '';
+  document.getElementById('editPfMethod').value = profileData['装修方式'] || '半包';
+  document.getElementById('editPfStartDate').value = profileData['开工日期'] ? fmtDate(profileData['开工日期']) : '';
+  openModal('modalEditProfile');
+}
+
+function saveProfile() {
+  var recordId = document.getElementById('editProfileId').value;
+  var props = {
+    '风格': {text: document.getElementById('editPfStyle').value.trim()},
+    '面积': {number: parseFloat(document.getElementById('editPfArea').value)||0},
+    '户型号': {text: document.getElementById('editPfLayout').value.trim()},
+    '总预算': {currency: parseFloat(document.getElementById('editPfBudget').value)||0},
+    '装修方式': {select: document.getElementById('editPfMethod').value},
+    '开工日期': {date: document.getElementById('editPfStartDate').value+'T00:00:00Z'}
+  };
+  if (hasSDK && recordId) {
+    db.updateRecord({databaseId: DB_PROFILE, recordId: recordId, properties: props}).then(function(){
+      closeModal('modalEditProfile');
+      showToast('保存成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('保存失败', true); console.error(e); });
+  } else if (hasSDK && !recordId) {
+    db.addRecord({databaseId: DB_PROFILE, properties: props}).then(function(){
+      closeModal('modalEditProfile');
+      showToast('保存成功');
+      loadDataAll();
+    }).catch(function(e){ showToast('保存失败', true); console.error(e); });
+  } else {
+    Object.assign(profileData, {
+      '风格': props['风格'].text, '面积': props['面积'].number,
+      '户型号': props['户型号'].text, '总预算': props['总预算'].currency,
+      '装修方式': props['装修方式'].select, '开工日期': props['开工日期'].date
+    });
+    saveLocalData('profile');
+    renderProfile();
+    renderDataCards();
+    closeModal('modalEditProfile');
+    showToast('保存成功');
+  }
+}
+
+// ===== Inspiration =====
+function renderManualTags() {
+  var tags = ['侘寂','中古','现代','简约','日式','北欧','工业','法式','新中式','其他'];
+  document.getElementById('manualTags').innerHTML = tags.map(function(t){
+    return '<span class="tag-suggestion'+(selectedTags.indexOf(t)>=0?'':'')+'" style="'+(selectedTags.indexOf(t)>=0?'border-color:var(--primary);color:var(--primary);background:var(--primary);color:#fff':'')+'" onclick="toggleManualTag(\''+t+'\')">'+t+'</span>';
+  }).join('');
+}
+function toggleManualTag(tag) {
+  var idx = selectedTags.indexOf(tag);
+  if (idx >= 0) selectedTags.splice(idx, 1);
+  else selectedTags.push(tag);
+  renderManualTags();
+}
+
+var STYLE_KEYWORDS = {
+  '侘寂':['原木','留白','微水泥','朴素','自然','粗糙','手工','素雅','静谧'],
+  '中古':['胡桃木','黄铜','复古','经典','中世纪','黑胶','皮革','包豪斯'],
+  '现代':['简洁','线条','几何','极简','科技','玻璃','金属'],
+  '简约':['白','干净','利落','少即是多','纯粹'],
+  '日式':['障子门','榻榻米','和室','木格','枯山水','日式','日系'],
+  '北欧':['白色','浅木','编织','羊毛','舒适','斯堪'],
+  '工业':['水泥','砖墙','管道','裸露','金属','铁艺','loft'],
+  '法式':['拱门','雕花','线条','优雅','大理石','鎏金','浪漫'],
+  '新中式':['屏风','山水','意境','禅','青砖','格栅','东方']
+};
+function suggestTags() {
+  var desc = document.getElementById('inspirationDesc').value.toLowerCase();
+  var suggested = [];
+  Object.keys(STYLE_KEYWORDS).forEach(function(style){
+    STYLE_KEYWORDS[style].forEach(function(kw){
+      if (desc.indexOf(kw) >= 0 && suggested.indexOf(style) < 0) suggested.push(style);
+    });
+  });
+  var container = document.getElementById('tagSuggestions');
+  if (suggested.length === 0) { container.innerHTML = ''; return; }
+  container.innerHTML = suggested.map(function(t){
+    return '<span class="tag-suggestion" onclick="addSuggestedTag(\''+t+'\')">'+t+'</span>';
+  }).join('');
+}
+function addSuggestedTag(tag) {
+  if (selectedTags.indexOf(tag) < 0) selectedTags.push(tag);
+  renderManualTags();
+}
+
+function handleInspirationUpload(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  if (inspirationData.length >= 30) { showToast('最多30张图片', true); return; }
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      // Compress to 800px
+      var canvas = document.createElement('canvas');
+      var maxW = 800, maxH = 800;
+      var w = img.width, h = img.height;
+      if (w > maxW || h > maxH) {
+        if (w > h) { h = h * maxW / w; w = maxW; } else { w = w * maxH / h; h = maxH; }
+      }
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+
+      var desc = document.getElementById('inspirationDesc').value.trim();
+      var tags = selectedTags.slice();
+
+      if (hasSDK) {
+        db.addRecord({databaseId: DB_INSPIRATION, properties: {
+          '图片': {image: {images: [{title: '灵感图'+Date.now(), imageUrl: dataUrl, width: w, height: h}]}},
+          '风格标签': {multi_select: tags},
+          '描述': {text: desc},
+          '收藏': {checkbox: false}
+        }}).then(function(){
+          showToast('添加成功');
+          selectedTags = [];
+          document.getElementById('inspirationDesc').value = '';
+          document.getElementById('tagSuggestions').innerHTML = '';
+          renderManualTags();
+          loadDataAll();
+        }).catch(function(e){
+          // Fallback: try without image (data URL might be too large)
+          console.error(e);
+          showToast('图片上传失败，尝试仅保存描述...', true);
+          db.addRecord({databaseId: DB_INSPIRATION, properties: {
+            '图片': undefined,
+            '风格标签': {multi_select: tags},
+            '描述': {text: desc},
+            '收藏': {checkbox: false}
+          }}).then(function(){ showToast('已保存描述（图片需通过资料库表格上传）'); loadDataAll(); })
+          .catch(function(e2){ showToast('保存失败', true); console.error(e2); });
+        });
+      } else {
+        var item = {id: genId(), record_id: genId(), '图片': dataUrl, '风格标签': tags, '描述': desc, '收藏': false};
+        inspirationData.unshift(item);
+        saveLocalData('inspiration');
+        renderInspiration();
+        selectedTags = [];
+        document.getElementById('inspirationDesc').value = '';
+        document.getElementById('tagSuggestions').innerHTML = '';
+        renderManualTags();
+        showToast('添加成功');
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function filterInspiration(tag) {
+  inspirationFilter = tag;
+  renderInspiration();
+}
+
+function renderInspiration() {
+  var filtered = inspirationData;
+  if (inspirationFilter === '收藏') {
+    filtered = inspirationData.filter(function(i){ return i['收藏']; });
+  } else if (inspirationFilter) {
+    filtered = inspirationData.filter(function(i){
+      return i['风格标签'] && i['风格标签'].indexOf(inspirationFilter) >= 0;
+    });
+  }
+  var container = document.getElementById('inspirationGrid');
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="todo-empty">暂无灵感图片</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(function(item){
+    var imgHtml = item['图片'] ? '<img src="'+item['图片']+'" alt="">' : '<div class="inspiration-img-placeholder">'+ICO_IMG+'<span>暂无图片</span></div>';
+    var tags = (item['风格标签']||[]).map(function(t){ return '<span class="inspiration-tag">'+t+'</span>'; }).join('');
+    var favClass = item['收藏'] ? ' active' : '';
+    return '<div class="inspiration-card">'
+      + '<div class="inspiration-img-wrap">'+imgHtml
+      + '<div class="inspiration-fav'+favClass+'" onclick="toggleFav(\''+item.record_id+'\')">'+ICO_STAR+'</div></div>'
+      + '<div class="inspiration-info">'
+      + '<div class="inspiration-tags">'+tags+'</div>'
+      + '<div class="inspiration-desc">'+escapeHtml(item['描述']||'')+'</div>'
+      + '<div class="inspiration-actions"><button class="btn btn-outline btn-sm" onclick="deleteInspiration(\''+item.record_id+'\')">删除</button></div>'
+      + '</div></div>';
+  }).join('');
+}
+
+function toggleFav(recordId) {
+  var item = inspirationData.find(function(i){ return i.record_id === recordId; });
+  if (!item) return;
+  var newVal = !item['收藏'];
+  if (hasSDK) {
+    db.updateRecord({databaseId: DB_INSPIRATION, recordId: recordId, properties: {'收藏': {checkbox: newVal}}}).then(function(){
+      loadDataAll();
+    }).catch(function(e){ showToast('操作失败', true); console.error(e); });
+  } else {
+    item['收藏'] = newVal;
+    saveLocalData('inspiration');
+    renderInspiration();
+  }
+}
+
+function deleteInspiration(recordId) {
+  openConfirm('删除灵感', '确定要删除这条灵感图片吗？', function(){
+    if (hasSDK) {
+      db.deleteRecord({databaseId: DB_INSPIRATION, recordId: recordId}).then(function(){
+        showToast('已删除');
+        loadDataAll();
+      }).catch(function(e){ showToast('删除失败', true); console.error(e); });
+    } else {
+      inspirationData = inspirationData.filter(function(i){ return i.record_id !== recordId; });
+      saveLocalData('inspiration');
+      renderInspiration();
+      showToast('已删除');
+    }
+  });
+}
+
+// ===== Export / Import =====
+function exportJSON() {
+  var data = {tasks: taskData, budget: budgetData, inspiration: inspirationData, profile: profileData, exportDate: new Date().toISOString()};
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '装修工作台备份_'+todayStr()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出备份');
+}
+
+function exportCSV() {
+  var csv = '\uFEFF项目名称,预算分类,施工阶段,预算金额,实际花销,备注\n';
+  budgetData.forEach(function(b){
+    csv += [b['项目名称']||'', b['预算分类']||'', b['施工阶段']||'', b['预算金额']||0, b['实际花销']||0, b['备注']||''].map(function(c){
+      return '"'+String(c).replace(/"/g,'""')+'"';
+    }).join(',') + '\n';
+  });
+  var blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '装修预算_'+todayStr()+'.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出CSV');
+}
+
+function importJSON(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      openConfirm('导入数据', '将覆盖当前所有数据，确定继续吗？', function(){
+        if (data.tasks) taskData = data.tasks;
+        if (data.budget) budgetData = data.budget;
+        if (data.inspiration) inspirationData = data.inspiration;
+        if (data.profile) profileData = data.profile;
+        if (!hasSDK) {
+          saveLocalData('all');
+          renderAll();
+          showToast('导入成功');
+        } else {
+          // For SDK mode, we would need to sync back to databases
+          // For now, just update local cache and re-render
+          renderAll();
+          showToast('导入成功（仅本地缓存，需手动同步到资料库）');
+        }
+      });
+    } catch(err) { showToast('文件格式错误', true); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ===== Escape HTML =====
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ===== Init =====
+function init() {
+  renderManualTags();
+  loadDataAll();
+  // Auto-refresh data when page regains focus (for bidirectional sync)
+  window.addEventListener('focus', function(){
+    if (hasSDK) loadDataAll();
+  });
+}
+init();
+</script>
+</body>
+</html>
