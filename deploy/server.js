@@ -20,12 +20,13 @@ const DIR = __dirname;
 const HTML_FILE = path.join(DIR, 'renovation-workspace.html');
 const DATA_FILE = path.join(DIR, 'data.json');
 
-/* ---------- 四张表的元信息（与资料库建表 schema 保持一致） ---------- */
+/* ---------- 五张表的元信息（与资料库建表 schema 保持一致） ---------- */
 const DB_META = {
   'LcXCvQsKmghxkHYjhtvDcu': { table: 'tasks', label: '装修待办表' },
   'T5ZdlmdLWKNpjGLS44ITV3': { table: 'budget', label: '装修预算表' },
   'rB6utjSlXcA1yqB0K4BG7L': { table: 'inspiration', label: '装修灵感库' },
-  'SbaTvQyXzsJfwGsbk45m1u': { table: 'profile', label: '装修档案表' }
+  'SbaTvQyXzsJfwGsbk45m1u': { table: 'profile', label: '装修档案表' },
+  'PHChase20260826x1': { table: 'purchase', label: '购买清单表' }
 };
 
 const SCHEMAS = {
@@ -61,11 +62,22 @@ const SCHEMAS = {
     { name: '总预算', type: 'currency', config: {} },
     { name: '装修方式', type: 'select', config: { options: ['全包','半包','清包'] } },
     { name: '开工日期', type: 'date', config: {} }
+  ]},
+  purchase: { properties: [
+    { name: '物品名称', type: 'text', config: {} },
+    { name: '分类', type: 'select', config: { options: ['主材','辅材','家具家电','软装','五金','其他'] } },
+    { name: '数量', type: 'number', config: {} },
+    { name: '单位', type: 'select', config: { options: ['件','个','套','米','平方米','桶','箱','其他'] } },
+    { name: '单价', type: 'currency', config: {} },
+    { name: '购买状态', type: 'select', config: { options: ['待购买','已购买','已退货'] } },
+    { name: '购买日期', type: 'date', config: {} },
+    { name: '购买渠道', type: 'select', config: { options: ['线下','淘宝','京东','拼多多','其他'] } },
+    { name: '备注', type: 'text', config: {} }
   ]}
 };
 
 /* ---------- 数据存储：内存 + 防抖原子写盘 ---------- */
-let data = { tasks: [], budget: [], inspiration: [], profile: [] };
+let data = { tasks: [], budget: [], inspiration: [], profile: [], purchase: [] };
 let writeTimer = null;
 let writePending = false;
 
@@ -77,7 +89,8 @@ function loadData() {
       tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
       budget: Array.isArray(parsed.budget) ? parsed.budget : [],
       inspiration: Array.isArray(parsed.inspiration) ? parsed.inspiration : [],
-      profile: Array.isArray(parsed.profile) ? parsed.profile : []
+      profile: Array.isArray(parsed.profile) ? parsed.profile : [],
+      purchase: Array.isArray(parsed.purchase) ? parsed.purchase : []
     };
     console.log('[data] 已加载', DATA_FILE, '(' + totalCount() + ' 条记录)');
   } catch (e) {
@@ -86,7 +99,7 @@ function loadData() {
 }
 
 function totalCount() {
-  return data.tasks.length + data.budget.length + data.inspiration.length + data.profile.length;
+  return data.tasks.length + data.budget.length + data.inspiration.length + data.profile.length + data.purchase.length;
 }
 
 function persist() {
@@ -237,7 +250,8 @@ function route(req, res) {
         tasks: body.tasks || [],
         budget: body.budget || [],
         inspiration: body.inspiration || [],
-        profile: body.profile || []
+        profile: body.profile || [],
+        purchase: body.purchase || []
       };
       persist();
       json(res, 200, { ok: true });
