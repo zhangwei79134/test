@@ -207,10 +207,6 @@ a{color:var(--primary);text-decoration:none}
 .budget-group-header:first-child{margin-top:0}
 
 /* ===== Purchase List ===== */
-.purchase-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
-.purchase-toolbar-title{font-size:18px;font-weight:700;color:var(--text)}
-.purchase-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
-
 .purchase-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
 .purchase-summary-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);border:1px solid var(--border-light);text-align:center;transition:transform .2s ease,box-shadow .2s ease;cursor:default}
 .purchase-summary-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
@@ -221,13 +217,22 @@ a{color:var(--primary);text-decoration:none}
 .purchase-summary-sub{font-size:12px;color:var(--text-muted);margin-top:8px}
 
 .purchase-form-card{margin-bottom:16px}
-.purchase-form-card .card-title{display:flex;align-items:center;gap:8px}
+.purchase-form-card .card-title{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .purchase-form-card .card-title svg{width:18px;height:18px;color:var(--primary)}
-.purchase-form-row{display:flex;gap:10px;flex-wrap:wrap}
-.purchase-form-row + .purchase-form-row{margin-top:10px}
-.purchase-field{flex:1;min-width:120px}
-.purchase-field .form-input,.purchase-field .form-select{height:40px}
+.purchase-form-section{padding:16px;border:1px solid var(--border-light);border-radius:var(--radius);background:var(--bg-page);margin-bottom:12px}
+.purchase-form-section.last{margin-bottom:0}
+.purchase-form-section-title{font-size:13px;font-weight:600;color:var(--text-light);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.purchase-form-section-title::before{content:'';display:inline-block;width:4px;height:14px;background:var(--primary);border-radius:2px}
+.purchase-form-grid{display:grid;gap:12px}
+.purchase-form-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.purchase-form-grid.cols-4{grid-template-columns:repeat(4,1fr)}
+.purchase-field{display:flex;flex-direction:column;min-width:0}
+.purchase-field.span-2{grid-column:span 2}
+.purchase-field.span-3{grid-column:span 3}
+.purchase-field-label{font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:500}
+.purchase-field .form-input,.purchase-field .form-select{height:40px;width:100%}
 .purchase-field .btn{height:40px;width:100%}
+.purchase-field-action{justify-content:flex-end}
 .purchase-field-error{display:none;font-size:12px;color:var(--danger);margin-top:4px}
 .purchase-field-error.show{display:block}
 .purchase-field.invalid .form-input,.purchase-field.invalid .form-select{border-color:var(--danger)}
@@ -319,9 +324,8 @@ a{color:var(--primary);text-decoration:none}
   .data-card-value{font-size:22px}
   .budget-summary{grid-template-columns:1fr 1fr}
   .purchase-summary{grid-template-columns:1fr 1fr}
-  .purchase-form-row{gap:8px}
-  .purchase-field{min-width:calc(50% - 8px)}
-  .purchase-toolbar-title{font-size:16px}
+  .purchase-form-grid.cols-3,.purchase-form-grid.cols-4{grid-template-columns:repeat(2,1fr)}
+  .purchase-field.span-2,.purchase-field.span-3{grid-column:span 2}
   .profile-grid{grid-template-columns:1fr 1fr}
   .form-row{flex-direction:column}
   .gantt-container{-webkit-overflow-scrolling:touch}
@@ -333,7 +337,9 @@ a{color:var(--primary);text-decoration:none}
   .data-grid{grid-template-columns:1fr}
   .budget-summary{grid-template-columns:1fr 1fr}
   .purchase-summary{grid-template-columns:1fr 1fr}
-  .purchase-field{min-width:100%}
+  .purchase-form-grid.cols-3,.purchase-form-grid.cols-4{grid-template-columns:1fr}
+  .purchase-field.span-2,.purchase-field.span-3{grid-column:auto}
+  .purchase-form-section{padding:12px}
   .purchase-filterbar{gap:8px}
   .topbar-actions{gap:4px}
   .btn{padding:6px 10px;font-size:12px}
@@ -445,16 +451,32 @@ a{color:var(--primary);text-decoration:none}
           <span class="sync-dot"></span>
           <span>已同步</span>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="exportJSON()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
-        </button>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
-        </button>
-        <button class="btn btn-outline btn-sm" onclick="exportCSV()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
-        </button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        <!-- 通用操作按钮 -->
+        <div class="topbar-action-group" id="topbarGeneralActions">
+          <button class="btn btn-outline btn-sm" onclick="exportJSON()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
+          </button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        </div>
+        <!-- 购买清单专用操作按钮 -->
+        <div class="topbar-action-group" id="topbarPurchaseActions" style="display:none">
+          <button class="btn btn-outline btn-sm" onclick="exportPurchaseBackup()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('purchaseImportFile').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportPurchaseCSV()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
+          </button>
+          <input type="file" id="purchaseImportFile" accept=".json" style="display:none" onchange="importPurchaseJSON(event)">
+        </div>
       </div>
     </div>
 
@@ -648,23 +670,6 @@ a{color:var(--primary);text-decoration:none}
 
     <!-- ===== Page: Purchase List ===== -->
     <div class="page" id="page-purchase">
-      <!-- 顶部工具条：标题 + 导出备份 / 导入恢复 / 导出CSV -->
-      <div class="purchase-toolbar">
-        <span class="purchase-toolbar-title">购买清单</span>
-        <div class="purchase-toolbar-actions">
-          <button class="btn btn-outline btn-sm" onclick="exportPurchaseBackup()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
-          </button>
-          <button class="btn btn-outline btn-sm" onclick="document.getElementById('purchaseImportFile').click()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
-          </button>
-          <button class="btn btn-outline btn-sm" onclick="exportPurchaseCSV()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
-          </button>
-          <input type="file" id="purchaseImportFile" accept=".json" style="display:none" onchange="importPurchaseJSON(event)">
-        </div>
-      </div>
-
       <!-- 统计卡片区 -->
       <div class="purchase-summary" id="purchaseSummary"></div>
 
@@ -674,46 +679,72 @@ a{color:var(--primary);text-decoration:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           新增购买项
         </div>
-        <div class="purchase-form-row">
-          <div class="purchase-field" style="flex:2.2">
-            <input type="text" class="form-input" id="newPurchaseName" placeholder="物品名称（如：客厅主灯）" oninput="clearPurchaseError('newPurchaseName')">
-            <div class="purchase-field-error" id="errNewPurchaseName"></div>
-          </div>
-          <div class="purchase-field">
-            <select class="form-select" id="newPurchaseCat">
-              <option value="主材">主材</option><option value="辅材">辅材</option><option value="家具家电">家具家电</option>
-              <option value="软装">软装</option><option value="五金">五金</option><option value="其他">其他</option>
-            </select>
-          </div>
-          <div class="purchase-field">
-            <select class="form-select" id="newPurchaseStatus">
-              <option value="待购买">待购买</option><option value="已购买">已购买</option><option value="已退货">已退货</option>
-            </select>
+
+        <!-- 基本信息 -->
+        <div class="purchase-form-section">
+          <div class="purchase-form-section-title">基本信息</div>
+          <div class="purchase-form-grid cols-4">
+            <div class="purchase-field span-2">
+              <label class="purchase-field-label" for="newPurchaseName">物品名称</label>
+              <input type="text" class="form-input" id="newPurchaseName" placeholder="如：客厅主灯" oninput="clearPurchaseError('newPurchaseName')">
+              <div class="purchase-field-error" id="errNewPurchaseName"></div>
+            </div>
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseCat">分类</label>
+              <select class="form-select" id="newPurchaseCat">
+                <option value="主材">主材</option><option value="辅材">辅材</option><option value="家具家电">家具家电</option>
+                <option value="软装">软装</option><option value="五金">五金</option><option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseStatus">购买状态</label>
+              <select class="form-select" id="newPurchaseStatus">
+                <option value="待购买">待购买</option><option value="已购买">已购买</option><option value="已退货">已退货</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="purchase-form-row">
-          <div class="purchase-field">
-            <input type="number" class="form-input" id="newPurchaseQty" placeholder="数量" value="1" min="0" step="any" oninput="clearPurchaseError('newPurchaseQty')">
-            <div class="purchase-field-error" id="errNewPurchaseQty"></div>
+
+        <!-- 规格与价格 -->
+        <div class="purchase-form-section">
+          <div class="purchase-form-section-title">规格与价格</div>
+          <div class="purchase-form-grid cols-4">
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseQty">数量</label>
+              <input type="number" class="form-input" id="newPurchaseQty" placeholder="数量" value="1" min="0" step="any" oninput="clearPurchaseError('newPurchaseQty')">
+              <div class="purchase-field-error" id="errNewPurchaseQty"></div>
+            </div>
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseUnit">单位</label>
+              <select class="form-select" id="newPurchaseUnit">
+                <option value="件">件</option><option value="个">个</option><option value="套">套</option><option value="米">米</option>
+                <option value="平方米">平方米</option><option value="桶">桶</option><option value="箱">箱</option><option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="purchase-field span-2">
+              <label class="purchase-field-label" for="newPurchasePrice">单价（¥）</label>
+              <input type="number" class="form-input" id="newPurchasePrice" placeholder="单价" min="0" step="any" oninput="clearPurchaseError('newPurchasePrice')">
+              <div class="purchase-field-error" id="errNewPurchasePrice"></div>
+            </div>
           </div>
-          <div class="purchase-field">
-            <select class="form-select" id="newPurchaseUnit">
-              <option value="件">件</option><option value="个">个</option><option value="套">套</option><option value="米">米</option>
-              <option value="平方米">平方米</option><option value="桶">桶</option><option value="箱">箱</option><option value="其他">其他</option>
-            </select>
-          </div>
-          <div class="purchase-field">
-            <input type="number" class="form-input" id="newPurchasePrice" placeholder="单价(¥)" min="0" step="any" oninput="clearPurchaseError('newPurchasePrice')">
-            <div class="purchase-field-error" id="errNewPurchasePrice"></div>
-          </div>
-          <div class="purchase-field">
-            <input type="date" class="form-input" id="newPurchaseDate">
-          </div>
-          <div class="purchase-field">
-            <input type="text" class="form-input" id="newPurchaseNotes" placeholder="备注">
-          </div>
-          <div class="purchase-field" style="flex:0 0 auto;min-width:88px">
-            <button class="btn btn-primary" onclick="addPurchase()">添加</button>
+        </div>
+
+        <!-- 补充信息 -->
+        <div class="purchase-form-section last">
+          <div class="purchase-form-section-title">补充信息</div>
+          <div class="purchase-form-grid cols-4">
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseDate">购买日期</label>
+              <input type="date" class="form-input" id="newPurchaseDate">
+            </div>
+            <div class="purchase-field span-2">
+              <label class="purchase-field-label" for="newPurchaseNotes">备注</label>
+              <input type="text" class="form-input" id="newPurchaseNotes" placeholder="购买渠道、规格型号等">
+            </div>
+            <div class="purchase-field purchase-field-action">
+              <label class="purchase-field-label" style="visibility:hidden">操作</label>
+              <button class="btn btn-primary" onclick="addPurchase()">添加</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1026,6 +1057,13 @@ function switchPage(page) {
     n.classList.toggle('active', n.getAttribute('data-page') === page);
   });
   document.getElementById('pageTitle').textContent = PAGE_TITLES[page];
+  // 切换顶部操作按钮：购买清单页显示专用按钮，其他页显示通用按钮
+  var generalActions = document.getElementById('topbarGeneralActions');
+  var purchaseActions = document.getElementById('topbarPurchaseActions');
+  if (generalActions && purchaseActions) {
+    generalActions.style.display = page === 'purchase' ? 'none' : '';
+    purchaseActions.style.display = page === 'purchase' ? '' : 'none';
+  }
   if (page === 'home') renderHome();
   if (page === 'progress') renderProgress();
   if (page === 'todo') renderTodoList();
