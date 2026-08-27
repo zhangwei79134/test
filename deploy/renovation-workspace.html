@@ -207,29 +207,62 @@ a{color:var(--primary);text-decoration:none}
 .budget-group-header:first-child{margin-top:0}
 
 /* ===== Purchase List ===== */
-.purchase-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.purchase-summary-card{background:var(--bg-card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border-light);text-align:center}
-.purchase-summary-label{font-size:13px;color:var(--text-muted);margin-bottom:6px}
-.purchase-summary-value{font-size:24px;font-weight:700}
-.purchase-list{display:flex;flex-direction:column;gap:8px}
-.purchase-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-light);transition:all .15s;box-shadow:var(--shadow)}
-.purchase-item:hover{box-shadow:var(--shadow-lg)}
-.purchase-item.bought{opacity:.75}
-.purchase-item-content{flex:1;min-width:0}
-.purchase-item-name{font-size:14px;font-weight:500;color:var(--text)}
-.purchase-item-name.done{text-decoration:line-through;color:var(--text-muted)}
-.purchase-item-meta{font-size:12px;color:var(--text-muted);display:flex;gap:8px;margin-top:2px;flex-wrap:wrap}
-.purchase-item-amount{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.purchase-item-qty{font-size:13px;color:var(--text-muted)}
-.purchase-item-total{font-size:16px;font-weight:700;color:var(--text)}
-.purchase-item-total.primary{color:var(--primary)}
-.purchase-actions{display:flex;gap:4px;flex-shrink:0}
-.purchase-status{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;white-space:nowrap}
+.purchase-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.purchase-toolbar-title{font-size:18px;font-weight:700;color:var(--text)}
+.purchase-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.purchase-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.purchase-summary-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);border:1px solid var(--border-light);text-align:center;transition:transform .2s ease,box-shadow .2s ease;cursor:default}
+.purchase-summary-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.purchase-summary-label{font-size:13px;color:var(--text-muted);margin-bottom:8px;font-weight:500}
+.purchase-summary-value{font-size:26px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;line-height:1.2;font-style:normal}
+.purchase-summary-value.primary{color:var(--primary)}
+.purchase-summary-value.success{color:var(--success)}
+.purchase-summary-sub{font-size:12px;color:var(--text-muted);margin-top:8px}
+
+.purchase-form-card{margin-bottom:16px}
+.purchase-form-card .card-title{display:flex;align-items:center;gap:8px}
+.purchase-form-card .card-title svg{width:18px;height:18px;color:var(--primary)}
+.purchase-form-row{display:flex;gap:10px;flex-wrap:wrap}
+.purchase-form-row + .purchase-form-row{margin-top:10px}
+.purchase-field{flex:1;min-width:120px}
+.purchase-field .form-input,.purchase-field .form-select{height:40px}
+.purchase-field .btn{height:40px;width:100%}
+.purchase-field-error{display:none;font-size:12px;color:var(--danger);margin-top:4px}
+.purchase-field-error.show{display:block}
+.purchase-field.invalid .form-input,.purchase-field.invalid .form-select{border-color:var(--danger)}
+
+.purchase-filterbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.purchase-list-count{margin-left:auto;font-size:12px;color:var(--text-muted)}
+
+.purchase-table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border-light);background:var(--bg-card)}
+.purchase-table{width:100%;border-collapse:collapse;font-size:13px;min-width:780px}
+.purchase-table th{position:sticky;top:0;background:var(--bg-hover);color:var(--text-light);font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);white-space:nowrap;user-select:none}
+.purchase-table th.sortable{cursor:pointer}
+.purchase-table th.sortable:hover{color:var(--primary)}
+.purchase-table th.num,.purchase-table td.num{text-align:right}
+.purchase-table th .sort-arrow{display:inline-block;margin-left:4px;font-size:10px;opacity:.4;width:12px;color:var(--text-muted)}
+.purchase-table th.sorted .sort-arrow{opacity:1;color:var(--primary)}
+.purchase-table td{padding:10px 12px;border-bottom:1px solid var(--border-light);white-space:nowrap;vertical-align:middle}
+.purchase-table tbody tr{transition:background .15s}
+.purchase-table tbody tr:hover{background:var(--bg-hover)}
+.purchase-table tbody tr:last-child td{border-bottom:none}
+.purchase-table .td-name{font-weight:500;color:var(--text);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.purchase-table .td-name.returned{text-decoration:line-through;color:var(--text-muted)}
+.purchase-table .td-amount{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text)}
+.purchase-table .td-amount.pending{color:var(--primary)}
+.purchase-table .td-actions{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.purchase-status{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;transition:background .3s,color .3s}
 .purchase-status.pending{background:var(--warning-bg);color:var(--warning)}
 .purchase-status.bought{background:var(--success-bg);color:var(--success)}
 .purchase-status.returned{background:var(--bg-hover);color:var(--text-muted)}
 .purchase-cat{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--bg-hover);color:var(--text-light);font-weight:500;white-space:nowrap}
-.purchase-empty{text-align:center;padding:40px;color:var(--text-muted);font-size:15px}
+
+.purchase-empty{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:15px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius)}
+.purchase-empty svg{width:48px;height:48px;margin:0 auto 14px;display:block;opacity:.35}
+.purchase-empty p{margin:0 0 14px}
+.purchase-noresult{text-align:center;padding:36px 20px;color:var(--text-muted);font-size:14px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius)}
+.purchase-noresult .btn{margin-top:12px}
 
 /* ===== Forms / Modals ===== */
 .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,52,42,.4);z-index:200;align-items:center;justify-content:center;padding:20px}
@@ -251,8 +284,8 @@ a{color:var(--primary);text-decoration:none}
 .checkbox-row input[type="checkbox"]{width:20px;height:20px;cursor:pointer}
 
 /* Toast */
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-24px);background:var(--text);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:var(--danger)}
 
 /* Confirm dialog */
@@ -286,6 +319,9 @@ a{color:var(--primary);text-decoration:none}
   .data-card-value{font-size:22px}
   .budget-summary{grid-template-columns:1fr 1fr}
   .purchase-summary{grid-template-columns:1fr 1fr}
+  .purchase-form-row{gap:8px}
+  .purchase-field{min-width:calc(50% - 8px)}
+  .purchase-toolbar-title{font-size:16px}
   .profile-grid{grid-template-columns:1fr 1fr}
   .form-row{flex-direction:column}
   .gantt-container{-webkit-overflow-scrolling:touch}
@@ -297,6 +333,8 @@ a{color:var(--primary);text-decoration:none}
   .data-grid{grid-template-columns:1fr}
   .budget-summary{grid-template-columns:1fr 1fr}
   .purchase-summary{grid-template-columns:1fr 1fr}
+  .purchase-field{min-width:100%}
+  .purchase-filterbar{gap:8px}
   .topbar-actions{gap:4px}
   .btn{padding:6px 10px;font-size:12px}
 }
@@ -610,37 +648,78 @@ a{color:var(--primary);text-decoration:none}
 
     <!-- ===== Page: Purchase List ===== -->
     <div class="page" id="page-purchase">
+      <!-- 顶部工具条：标题 + 导出备份 / 导入恢复 / 导出CSV -->
+      <div class="purchase-toolbar">
+        <span class="purchase-toolbar-title">购买清单</span>
+        <div class="purchase-toolbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="exportPurchaseBackup()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出备份
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('purchaseImportFile').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>导入恢复
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="exportPurchaseCSV()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>导出CSV
+          </button>
+          <input type="file" id="purchaseImportFile" accept=".json" style="display:none" onchange="importPurchaseJSON(event)">
+        </div>
+      </div>
+
+      <!-- 统计卡片区 -->
       <div class="purchase-summary" id="purchaseSummary"></div>
 
-      <div class="card" style="margin-bottom:16px">
+      <!-- 新增表单卡片 -->
+      <div class="card purchase-form-card">
         <div class="card-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           新增购买项
         </div>
-        <div class="form-row">
-          <input type="text" class="form-input" id="newPurchaseName" placeholder="物品名称（如：客厅主灯）" style="flex:2">
-          <select class="form-select" id="newPurchaseCat" style="flex:1">
-            <option value="主材">主材</option><option value="辅材">辅材</option><option value="家具家电">家具家电</option>
-            <option value="软装">软装</option><option value="五金">五金</option><option value="其他">其他</option>
-          </select>
-          <select class="form-select" id="newPurchaseStatus" style="flex:1">
-            <option value="待购买">待购买</option><option value="已购买">已购买</option><option value="已退货">已退货</option>
-          </select>
+        <div class="purchase-form-row">
+          <div class="purchase-field" style="flex:2.2">
+            <input type="text" class="form-input" id="newPurchaseName" placeholder="物品名称（如：客厅主灯）" oninput="clearPurchaseError('newPurchaseName')">
+            <div class="purchase-field-error" id="errNewPurchaseName"></div>
+          </div>
+          <div class="purchase-field">
+            <select class="form-select" id="newPurchaseCat">
+              <option value="主材">主材</option><option value="辅材">辅材</option><option value="家具家电">家具家电</option>
+              <option value="软装">软装</option><option value="五金">五金</option><option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="purchase-field">
+            <select class="form-select" id="newPurchaseStatus">
+              <option value="待购买">待购买</option><option value="已购买">已购买</option><option value="已退货">已退货</option>
+            </select>
+          </div>
         </div>
-        <div style="margin-top:8px" class="form-row">
-          <input type="number" class="form-input" id="newPurchaseQty" placeholder="数量" style="flex:1" value="1">
-          <select class="form-select" id="newPurchaseUnit" style="flex:1">
-            <option value="件">件</option><option value="个">个</option><option value="套">套</option><option value="米">米</option>
-            <option value="平方米">平方米</option><option value="桶">桶</option><option value="箱">箱</option><option value="其他">其他</option>
-          </select>
-          <input type="number" class="form-input" id="newPurchasePrice" placeholder="单价(¥)" style="flex:1">
-          <input type="date" class="form-input" id="newPurchaseDate" style="flex:1">
-          <input type="text" class="form-input" id="newPurchaseNotes" placeholder="备注" style="flex:1">
-          <button class="btn btn-primary" onclick="addPurchase()">添加</button>
+        <div class="purchase-form-row">
+          <div class="purchase-field">
+            <input type="number" class="form-input" id="newPurchaseQty" placeholder="数量" value="1" min="0" step="any" oninput="clearPurchaseError('newPurchaseQty')">
+            <div class="purchase-field-error" id="errNewPurchaseQty"></div>
+          </div>
+          <div class="purchase-field">
+            <select class="form-select" id="newPurchaseUnit">
+              <option value="件">件</option><option value="个">个</option><option value="套">套</option><option value="米">米</option>
+              <option value="平方米">平方米</option><option value="桶">桶</option><option value="箱">箱</option><option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="purchase-field">
+            <input type="number" class="form-input" id="newPurchasePrice" placeholder="单价(¥)" min="0" step="any" oninput="clearPurchaseError('newPurchasePrice')">
+            <div class="purchase-field-error" id="errNewPurchasePrice"></div>
+          </div>
+          <div class="purchase-field">
+            <input type="date" class="form-input" id="newPurchaseDate">
+          </div>
+          <div class="purchase-field">
+            <input type="text" class="form-input" id="newPurchaseNotes" placeholder="备注">
+          </div>
+          <div class="purchase-field" style="flex:0 0 auto;min-width:88px">
+            <button class="btn btn-primary" onclick="addPurchase()">添加</button>
+          </div>
         </div>
       </div>
 
-      <div class="todo-filters">
+      <!-- 筛选操作栏 -->
+      <div class="purchase-filterbar">
         <select class="filter-select" id="filterPurchaseStatus" onchange="renderPurchaseList()">
           <option value="">全部状态</option><option value="待购买">待购买</option><option value="已购买">已购买</option><option value="已退货">已退货</option>
         </select>
@@ -648,11 +727,40 @@ a{color:var(--primary);text-decoration:none}
           <option value="">全部分类</option><option value="主材">主材</option><option value="辅材">辅材</option><option value="家具家电">家具家电</option>
           <option value="软装">软装</option><option value="五金">五金</option><option value="其他">其他</option>
         </select>
-        <span style="font-size:12px;color:var(--text-muted);margin-left:auto" id="purchaseListCount"></span>
+        <span class="purchase-list-count" id="purchaseListCount"></span>
       </div>
 
-      <div class="purchase-list" id="purchaseList">
-        <div class="purchase-empty">暂无购买项，先添加一个吧</div>
+      <!-- 表格列表区 -->
+      <div class="purchase-table-wrap">
+        <table class="purchase-table" id="purchaseTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="name" onclick="sortPurchase('name')">物品名称<span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="cat" onclick="sortPurchase('cat')">分类<span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="status" onclick="sortPurchase('status')">状态<span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="qty" onclick="sortPurchase('qty')">数量<span class="sort-arrow"></span></th>
+              <th>单位</th>
+              <th class="sortable num" data-sort="price" onclick="sortPurchase('price')">单价<span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="amount" onclick="sortPurchase('amount')">金额<span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="date" onclick="sortPurchase('date')">购买日期<span class="sort-arrow"></span></th>
+              <th style="text-align:right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 空状态 -->
+      <div class="purchase-empty" id="purchaseEmpty" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 01-8 0"/></svg>
+        <p>还没有购买记录，先添加一个吧</p>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('newPurchaseName').focus()">立即添加</button>
+      </div>
+
+      <!-- 筛选无结果 -->
+      <div class="purchase-noresult" id="purchaseNoResult" style="display:none">
+        没有符合当前筛选条件的记录
+        <div><button class="btn btn-outline btn-sm" onclick="resetPurchaseFilters()">重置筛选</button></div>
       </div>
     </div>
   </main>
@@ -907,6 +1015,7 @@ var ICO_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 var ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
 var ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
 var ICO_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+var ICO_SWITCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h11M15 3l4 4-4 4M16 17H5M9 13l-4 4 4 4"/></svg>';
 
 // ===== Navigation =====
 var PAGE_TITLES = {home:'首页概览',progress:'施工进度',todo:'待办清单',budget:'预算管理',purchase:'购买清单'};
@@ -1059,7 +1168,15 @@ function normalizePurchase(r) {
 }
 
 // ===== Render All =====
-function renderAll() { renderHome(); }
+function renderAll() {
+  var active = document.querySelector('.page.active');
+  var page = active ? active.id.replace('page-', '') : 'home';
+  if (page === 'home') renderHome();
+  else if (page === 'progress') renderProgress();
+  else if (page === 'todo') renderTodoList();
+  else if (page === 'budget') renderBudget();
+  else if (page === 'purchase') renderPurchase();
+}
 function renderHome() {
   renderTodayList();
   renderDataCards();
@@ -1642,8 +1759,32 @@ function deleteBudgetFromModal() {
 }
 
 // ===== Purchase Page =====
+var purchaseSortKey = 'date';
+var purchaseSortDir = 'desc';
+
 function purchaseAmount(p) {
   return Math.round((Number(p['数量'])||0) * (Number(p['单价'])||0) * 100) / 100;
+}
+
+function fmtMoney2(n) {
+  return '¥' + Number(n||0).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function animateCount(el, target, isMoney) {
+  var start = 0, dur = 600, t0 = null;
+  function step(ts) {
+    if (!t0) t0 = ts;
+    var p = Math.min((ts - t0) / dur, 1);
+    if (p >= 1) {
+      el.textContent = isMoney ? '¥' + target.toLocaleString('zh-CN', {minimumFractionDigits:0, maximumFractionDigits:2}) : String(target);
+      return;
+    }
+    var eased = 1 - Math.pow(1 - p, 3);
+    var val = Math.round(target * eased);
+    el.textContent = isMoney ? '¥' + val.toLocaleString('zh-CN') : String(val);
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 
 function renderPurchase() {
@@ -1661,66 +1802,153 @@ function renderPurchaseSummary() {
     else { pendingCount += qty; pendingAmount += amt; }
   });
   var totalItems = pendingCount + boughtCount + returnedCount;
-  var html = '<div class="purchase-summary-card"><div class="purchase-summary-label">待购件数</div><div class="purchase-summary-value" style="color:var(--primary)">'+pendingCount+'</div><div class="data-card-sub">合计 '+totalItems+' 件</div></div>'
-    + '<div class="purchase-summary-card"><div class="purchase-summary-label">待购金额</div><div class="purchase-summary-value">'+fmtMoney(pendingAmount)+'</div><div class="data-card-sub">按单价估算</div></div>'
-    + '<div class="purchase-summary-card"><div class="purchase-summary-label">已购件数</div><div class="purchase-summary-value success">'+boughtCount+'</div><div class="data-card-sub">退货 '+returnedCount+' 件</div></div>'
-    + '<div class="purchase-summary-card"><div class="purchase-summary-label">已购金额</div><div class="purchase-summary-value">'+fmtMoney(boughtAmount)+'</div><div class="data-card-sub">实际支出</div></div>';
-  document.getElementById('purchaseSummary').innerHTML = html;
+  var html =
+      '<div class="purchase-summary-card"><div class="purchase-summary-label">待购件数</div><div class="purchase-summary-value primary" data-count="'+pendingCount+'">0</div><div class="purchase-summary-sub">合计 '+totalItems+' 件</div></div>'
+    + '<div class="purchase-summary-card"><div class="purchase-summary-label">待购金额</div><div class="purchase-summary-value" data-count="'+pendingAmount+'" data-money="1">¥0</div><div class="purchase-summary-sub">按单价估算</div></div>'
+    + '<div class="purchase-summary-card"><div class="purchase-summary-label">已购件数</div><div class="purchase-summary-value success" data-count="'+boughtCount+'">0</div><div class="purchase-summary-sub">退货 '+returnedCount+' 件</div></div>'
+    + '<div class="purchase-summary-card"><div class="purchase-summary-label">已购金额</div><div class="purchase-summary-value" data-count="'+boughtAmount+'" data-money="1">¥0</div><div class="purchase-summary-sub">实际支出</div></div>';
+  var wrap = document.getElementById('purchaseSummary');
+  wrap.innerHTML = html;
+  wrap.querySelectorAll('[data-count]').forEach(function(el){
+    animateCount(el, parseFloat(el.getAttribute('data-count'))||0, el.getAttribute('data-money') === '1');
+  });
+}
+
+function purchaseSortValue(p, key) {
+  switch(key){
+    case 'name': return String(p['物品名称']||'').toLowerCase();
+    case 'cat': return p['分类']||'';
+    case 'status': { var o = {待购买:0,已购买:1,已退货:2}; return o[p['购买状态']] !== undefined ? o[p['购买状态']] : 9; }
+    case 'qty': return Number(p['数量'])||0;
+    case 'price': return Number(p['单价'])||0;
+    case 'amount': return purchaseAmount(p);
+    case 'date': return p['购买日期']||'';
+    default: return 0;
+  }
+}
+
+function sortPurchase(key) {
+  if (purchaseSortKey === key) {
+    purchaseSortDir = purchaseSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    purchaseSortKey = key;
+    purchaseSortDir = (key === 'name' || key === 'cat' || key === 'status') ? 'asc' : 'desc';
+  }
+  renderPurchaseList();
 }
 
 function renderPurchaseList() {
   var fStatus = document.getElementById('filterPurchaseStatus').value;
   var fCat = document.getElementById('filterPurchaseCat').value;
-  var order = {待购买:0,已购买:1,已退货:2};
 
   var filtered = purchaseData.filter(function(p){
     if (fStatus && p['购买状态'] !== fStatus) return false;
     if (fCat && p['分类'] !== fCat) return false;
     return true;
-  }).sort(function(a,b){
-    var sa = order[a['购买状态']] !== undefined ? order[a['购买状态']] : 9;
-    var sb = order[b['购买状态']] !== undefined ? order[b['购买状态']] : 9;
-    if (sa !== sb) return sa - sb;
-    return (b['购买日期']||'').localeCompare(a['购买日期']||'');
+  });
+
+  document.querySelectorAll('#purchaseTable th.sortable').forEach(function(th){
+    var k = th.getAttribute('data-sort');
+    if (k === purchaseSortKey) {
+      th.classList.add('sorted');
+      th.querySelector('.sort-arrow').textContent = purchaseSortDir === 'asc' ? '▲' : '▼';
+    } else {
+      th.classList.remove('sorted');
+      th.querySelector('.sort-arrow').textContent = '';
+    }
   });
 
   document.getElementById('purchaseListCount').textContent = '共 ' + filtered.length + ' 项';
-  var container = document.getElementById('purchaseList');
-  if (filtered.length === 0) {
-    container.innerHTML = '<div class="purchase-empty">暂无符合条件的购买项</div>';
+
+  var tableWrap = document.querySelector('.purchase-table-wrap');
+  var emptyEl = document.getElementById('purchaseEmpty');
+  var noResEl = document.getElementById('purchaseNoResult');
+  var tbody = document.getElementById('purchaseTableBody');
+
+  if (purchaseData.length === 0) {
+    tableWrap.style.display = 'none';
+    emptyEl.style.display = 'block';
+    noResEl.style.display = 'none';
     return;
   }
-  container.innerHTML = filtered.map(function(p){
+  emptyEl.style.display = 'none';
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    tableWrap.style.display = 'none';
+    noResEl.style.display = 'block';
+    return;
+  }
+  noResEl.style.display = 'none';
+  tableWrap.style.display = 'block';
+
+  var sorted = filtered.slice().sort(function(a,b){
+    var va = purchaseSortValue(a, purchaseSortKey);
+    var vb = purchaseSortValue(b, purchaseSortKey);
+    if (va === vb) return 0;
+    var cmp = va < vb ? -1 : 1;
+    return purchaseSortDir === 'asc' ? cmp : -cmp;
+  });
+
+  tbody.innerHTML = sorted.map(function(p){
     var amt = purchaseAmount(p);
     var statusCls = p['购买状态'] === '已购买' ? 'bought' : (p['购买状态'] === '已退货' ? 'returned' : 'pending');
     var statusBadge = '<span class="purchase-status '+statusCls+'">'+p['购买状态']+'</span>';
-    var catBadge = '<span class="purchase-cat">'+p['分类']+'</span>';
-    var metaParts = [];
-    if (p['购买日期']) metaParts.push('日期 '+fmtDate(p['购买日期']));
-    if (p['购买渠道']) metaParts.push('渠道 '+p['购买渠道']);
-    if (p['备注']) metaParts.push(escapeHtml(p['备注']));
-    return '<div class="purchase-item'+(p['购买状态']==='已购买'?' bought':'')+'">'
-      + '<div class="purchase-item-content">'
-      + '<div class="purchase-item-name'+(p['购买状态']==='已退货'?' done':'')+'">'+escapeHtml(p['物品名称'])+'</div>'
-      + '<div class="purchase-item-meta">'+statusBadge+catBadge+metaParts.join('&nbsp;|&nbsp;')+'</div>'
-      + '</div>'
-      + '<div class="purchase-item-amount"><div class="purchase-item-total'+(p['购买状态']==='待购买'?' primary':'')+'">'+fmtMoney(amt)+'</div>'
-      + '<div class="purchase-item-qty">'+p['数量']+' '+p['单位']+' × '+fmtMoney(p['单价'])+'</div></div>'
-      + '<div class="purchase-actions"><button class="btn btn-icon btn-outline" onclick="editPurchase(\''+p.record_id+'\')">'+ICO_EDIT+'</button></div>'
+    var nameCls = p['购买状态'] === '已退货' ? 'td-name returned' : 'td-name';
+    var amtCls = p['购买状态'] === '待购买' ? 'td-amount pending' : 'td-amount';
+    var actions = '<div class="td-actions">'
+      + '<button class="btn btn-icon btn-outline" title="切换状态" onclick="togglePurchaseStatus(\''+p.record_id+'\')">'+ICO_SWITCH+'</button>'
+      + '<button class="btn btn-icon btn-outline" title="编辑" onclick="editPurchase(\''+p.record_id+'\')">'+ICO_EDIT+'</button>'
+      + '<button class="btn btn-icon btn-outline" title="删除" onclick="deletePurchase(\''+p.record_id+'\')">'+ICO_DEL+'</button>'
       + '</div>';
+    return '<tr>'
+      + '<td class="'+nameCls+'" title="'+escapeHtml(p['物品名称'])+'">'+escapeHtml(p['物品名称'])+'</td>'
+      + '<td><span class="purchase-cat">'+p['分类']+'</span></td>'
+      + '<td>'+statusBadge+'</td>'
+      + '<td class="num">'+p['数量']+'</td>'
+      + '<td>'+p['单位']+'</td>'
+      + '<td class="num">'+fmtMoney2(p['单价'])+'</td>'
+      + '<td class="num '+amtCls+'">'+fmtMoney2(amt)+'</td>'
+      + '<td>'+fmtDate(p['购买日期'])+'</td>'
+      + '<td style="text-align:right">'+actions+'</td>'
+      + '</tr>';
   }).join('');
+}
+
+function clearPurchaseError(id) {
+  var field = document.getElementById(id).closest('.purchase-field');
+  if (field) field.classList.remove('invalid');
+  var err = document.getElementById('err' + id.charAt(0).toUpperCase() + id.slice(1));
+  if (err) { err.textContent = ''; err.classList.remove('show'); }
+}
+
+function setPurchaseError(id, msg) {
+  var field = document.getElementById(id).closest('.purchase-field');
+  if (field) field.classList.add('invalid');
+  var err = document.getElementById('err' + id.charAt(0).toUpperCase() + id.slice(1));
+  if (err) { err.textContent = msg; err.classList.add('show'); }
+}
+
+function validatePurchaseForm(name, qty, price) {
+  var ok = true;
+  if (!name) { setPurchaseError('newPurchaseName', '请输入物品名称'); ok = false; }
+  if (!(qty > 0)) { setPurchaseError('newPurchaseQty', '数量需大于 0'); ok = false; }
+  if (price < 0) { setPurchaseError('newPurchasePrice', '单价不能为负数'); ok = false; }
+  return ok;
 }
 
 function addPurchase() {
   var name = document.getElementById('newPurchaseName').value.trim();
-  if (!name) { showToast('请输入物品名称', true); return; }
   var cat = document.getElementById('newPurchaseCat').value || '其他';
   var status = document.getElementById('newPurchaseStatus').value || '待购买';
-  var qty = parseFloat(document.getElementById('newPurchaseQty').value) || 1;
+  var qty = parseFloat(document.getElementById('newPurchaseQty').value);
   var unit = document.getElementById('newPurchaseUnit').value || '件';
-  var price = parseFloat(document.getElementById('newPurchasePrice').value) || 0;
+  var price = parseFloat(document.getElementById('newPurchasePrice').value);
+  if (isNaN(qty)) qty = 0;
+  if (isNaN(price)) price = 0;
   var date = document.getElementById('newPurchaseDate').value;
   var notes = document.getElementById('newPurchaseNotes').value.trim();
+
+  if (!validatePurchaseForm(name, qty, price)) return;
 
   if (hasSDK) {
     db.addRecord({databaseId: DB_PURCHASE, properties: {
@@ -1769,12 +1997,16 @@ function editPurchase(recordId) {
 
 function savePurchase() {
   var recordId = document.getElementById('editPurchaseId').value;
+  var name = document.getElementById('editPurchaseName').value.trim();
+  var qty = parseFloat(document.getElementById('editPurchaseQty').value) || 0;
+  var price = parseFloat(document.getElementById('editPurchasePrice').value) || 0;
+  if (!name) { showToast('请输入物品名称', true); return; }
   var props = {
-    '物品名称': {text: document.getElementById('editPurchaseName').value.trim()},
+    '物品名称': {text: name},
     '分类': {select: document.getElementById('editPurchaseCat').value},
-    '数量': {number: parseFloat(document.getElementById('editPurchaseQty').value)||1},
+    '数量': {number: qty > 0 ? qty : 1},
     '单位': {select: document.getElementById('editPurchaseUnit').value},
-    '单价': {currency: parseFloat(document.getElementById('editPurchasePrice').value)||0},
+    '单价': {currency: price},
     '购买状态': {select: document.getElementById('editPurchaseStatus').value},
     '购买渠道': {select: document.getElementById('editPurchaseChannel').value || '其他'},
     '备注': {text: document.getElementById('editPurchaseNotes').value.trim()}
@@ -1808,8 +2040,7 @@ function savePurchase() {
   }
 }
 
-function deletePurchaseFromModal() {
-  var recordId = document.getElementById('editPurchaseId').value;
+function deletePurchase(recordId) {
   openConfirm('删除购买项', '确定要删除这条购买记录吗？', function(){
     if (hasSDK) {
       db.deleteRecord({databaseId: DB_PURCHASE, recordId: recordId}).then(function(){
@@ -1825,6 +2056,91 @@ function deletePurchaseFromModal() {
       showToast('已删除');
     }
   });
+}
+
+function deletePurchaseFromModal() {
+  var recordId = document.getElementById('editPurchaseId').value;
+  deletePurchase(recordId);
+}
+
+function togglePurchaseStatus(recordId) {
+  var order = ['待购买', '已购买', '已退货'];
+  var p = purchaseData.find(function(x){ return x.record_id === recordId; });
+  if (!p) return;
+  var idx = order.indexOf(p['购买状态']);
+  var next = order[(idx + 1) % 3];
+  if (hasSDK) {
+    db.updateRecord({databaseId: DB_PURCHASE, recordId: recordId, properties: {'购买状态': {select: next}}}).then(function(){
+      loadDataAll();
+    }).catch(function(e){ showToast('切换失败', true); console.error(e); });
+  } else {
+    p['购买状态'] = next;
+    saveLocalData('purchase');
+    renderPurchase();
+  }
+}
+
+function resetPurchaseFilters() {
+  document.getElementById('filterPurchaseStatus').value = '';
+  document.getElementById('filterPurchaseCat').value = '';
+  renderPurchaseList();
+}
+
+function exportPurchaseBackup() {
+  var data = {purchase: purchaseData, exportDate: new Date().toISOString()};
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '购买清单备份_'+todayStr()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出购买清单备份');
+}
+
+function importPurchaseJSON(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      var list = data.purchase ? data.purchase : (Array.isArray(data) ? data : null);
+      if (!list) { showToast('文件格式不正确', true); event.target.value = ''; return; }
+      openConfirm('导入购买清单', '将覆盖当前全部购买清单（共 '+purchaseData.length+' 条），确定继续吗？', function(){
+        purchaseData = list;
+        if (!hasSDK) {
+          saveLocalData('purchase');
+          renderPurchase();
+          showToast('导入成功');
+        } else {
+          renderPurchase();
+          showToast('导入成功（仅本地缓存，需手动同步到资料库）');
+        }
+      });
+    } catch(err) { showToast('文件格式错误', true); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function exportPurchaseCSV() {
+  var rows = [['物品名称','分类','状态','数量','单位','单价','金额','购买日期','购买渠道','备注']];
+  purchaseData.forEach(function(p){
+    rows.push([
+      p['物品名称']||'', p['分类']||'', p['购买状态']||'', p['数量']||0, p['单位']||'',
+      (p['单价']||0), purchaseAmount(p), fmtDate(p['购买日期']), p['购买渠道']||'', p['备注']||''
+    ]);
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(',');
+  }).join('\n');
+  var blob = new Blob(['\uFEFF'+csv], {type: 'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '购买清单_'+todayStr()+'.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已导出CSV');
 }
 
 // ===== Profile =====
