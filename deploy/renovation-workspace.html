@@ -233,6 +233,7 @@ a{color:var(--primary);text-decoration:none}
 .purchase-field .form-input,.purchase-field .form-select{height:40px;width:100%}
 .purchase-field .btn{height:40px;width:100%}
 .purchase-field-action{justify-content:flex-end}
+.purchase-form-actions{margin-top:14px;display:flex;justify-content:flex-end}
 .purchase-field-error{display:none;font-size:12px;color:var(--danger);margin-top:4px}
 .purchase-field-error.show{display:block}
 .purchase-field.invalid .form-input,.purchase-field.invalid .form-select{border-color:var(--danger)}
@@ -737,14 +738,32 @@ a{color:var(--primary);text-decoration:none}
               <label class="purchase-field-label" for="newPurchaseDate">购买日期</label>
               <input type="date" class="form-input" id="newPurchaseDate">
             </div>
+            <div class="purchase-field">
+              <label class="purchase-field-label" for="newPurchaseChannel">购买渠道</label>
+              <select class="form-select" id="newPurchaseChannel">
+                <option value="">未填</option>
+                <option value="线下">线下</option>
+                <option value="淘宝">淘宝</option>
+                <option value="天猫">天猫</option>
+                <option value="京东">京东</option>
+                <option value="拼多多">拼多多</option>
+                <option value="抖音">抖音</option>
+                <option value="快手">快手</option>
+                <option value="唯品会">唯品会</option>
+                <option value="苏宁易购">苏宁易购</option>
+                <option value="闲鱼">闲鱼</option>
+                <option value="1688">1688</option>
+                <option value="小红书">小红书</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
             <div class="purchase-field span-2">
               <label class="purchase-field-label" for="newPurchaseNotes">备注</label>
-              <input type="text" class="form-input" id="newPurchaseNotes" placeholder="购买渠道、规格型号等">
+              <input type="text" class="form-input" id="newPurchaseNotes" placeholder="规格型号、物流信息等">
             </div>
-            <div class="purchase-field purchase-field-action">
-              <label class="purchase-field-label" style="visibility:hidden">操作</label>
-              <button class="btn btn-primary" onclick="addPurchase()">添加</button>
-            </div>
+          </div>
+          <div class="purchase-form-actions">
+            <button class="btn btn-primary" onclick="addPurchase()">添加</button>
           </div>
         </div>
       </div>
@@ -899,7 +918,7 @@ a{color:var(--primary);text-decoration:none}
     <div class="form-row">
       <div class="form-group"><label class="form-label">购买日期</label><input type="date" class="form-input" id="editPurchaseDate"></div>
       <div class="form-group"><label class="form-label">购买渠道</label>
-        <select class="form-select" id="editPurchaseChannel"><option value="">未填</option><option value="线下">线下</option><option value="淘宝">淘宝</option><option value="京东">京东</option><option value="拼多多">拼多多</option><option value="其他">其他</option></select>
+        <select class="form-select" id="editPurchaseChannel"><option value="">未填</option><option value="线下">线下</option><option value="淘宝">淘宝</option><option value="天猫">天猫</option><option value="京东">京东</option><option value="拼多多">拼多多</option><option value="抖音">抖音</option><option value="快手">快手</option><option value="唯品会">唯品会</option><option value="苏宁易购">苏宁易购</option><option value="闲鱼">闲鱼</option><option value="1688">1688</option><option value="小红书">小红书</option><option value="其他">其他</option></select>
       </div>
     </div>
     <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="editPurchaseNotes"></div>
@@ -1984,6 +2003,7 @@ function addPurchase() {
   if (isNaN(qty)) qty = 0;
   if (isNaN(price)) price = 0;
   var date = document.getElementById('newPurchaseDate').value;
+  var channel = document.getElementById('newPurchaseChannel').value || '';
   var notes = document.getElementById('newPurchaseNotes').value.trim();
 
   if (!validatePurchaseForm(name, qty, price)) return;
@@ -1997,14 +2017,14 @@ function addPurchase() {
       '单价': {currency: price},
       '购买状态': {select: status},
       '购买日期': date ? {date: date+'T00:00:00Z'} : undefined,
-      '购买渠道': undefined,
+      '购买渠道': {select: channel || '未填'},
       '备注': {text: notes}
     }}).then(function(){
       showToast('添加成功');
       loadDataAll();
     }).catch(function(e){ showToast('添加失败', true); console.error(e); });
   } else {
-    var item = {id: genId(), record_id: genId(), '物品名称': name, '分类': cat, '数量': qty, '单位': unit, '单价': price, '购买状态': status, '购买日期': date ? date+'T00:00:00Z' : null, '购买渠道': '', '备注': notes};
+    var item = {id: genId(), record_id: genId(), '物品名称': name, '分类': cat, '数量': qty, '单位': unit, '单价': price, '购买状态': status, '购买日期': date ? date+'T00:00:00Z' : null, '购买渠道': channel, '备注': notes};
     purchaseData.push(item);
     saveLocalData('purchase');
     renderPurchase();
@@ -2014,6 +2034,7 @@ function addPurchase() {
   document.getElementById('newPurchaseQty').value = '1';
   document.getElementById('newPurchasePrice').value = '';
   document.getElementById('newPurchaseDate').value = '';
+  document.getElementById('newPurchaseChannel').value = '';
   document.getElementById('newPurchaseNotes').value = '';
 }
 
@@ -2046,7 +2067,7 @@ function savePurchase() {
     '单位': {select: document.getElementById('editPurchaseUnit').value},
     '单价': {currency: price},
     '购买状态': {select: document.getElementById('editPurchaseStatus').value},
-    '购买渠道': {select: document.getElementById('editPurchaseChannel').value || '其他'},
+    '购买渠道': {select: document.getElementById('editPurchaseChannel').value || '未填'},
     '备注': {text: document.getElementById('editPurchaseNotes').value.trim()}
   };
   var date = document.getElementById('editPurchaseDate').value;
@@ -2067,7 +2088,7 @@ function savePurchase() {
       p['单位'] = props['单位'].select;
       p['单价'] = props['单价'].currency;
       p['购买状态'] = props['购买状态'].select;
-      p['购买渠道'] = props['购买渠道'].select === '其他' ? '' : props['购买渠道'].select;
+      p['购买渠道'] = props['购买渠道'].select === '未填' ? '' : props['购买渠道'].select;
       p['备注'] = props['备注'].text;
       if (date) p['购买日期'] = date+'T00:00:00Z'; else delete p['购买日期'];
       saveLocalData('purchase');

@@ -71,7 +71,7 @@ const SCHEMAS = {
     { name: '单价', type: 'currency', config: {} },
     { name: '购买状态', type: 'select', config: { options: ['待购买','已购买','已退货'] } },
     { name: '购买日期', type: 'date', config: {} },
-    { name: '购买渠道', type: 'select', config: { options: ['线下','淘宝','京东','拼多多','其他'] } },
+    { name: '购买渠道', type: 'select', config: { options: ['未填','线下','淘宝','天猫','京东','拼多多','抖音','快手','唯品会','苏宁易购','闲鱼','1688','小红书','其他'] } },
     { name: '备注', type: 'text', config: {} }
   ]}
 };
